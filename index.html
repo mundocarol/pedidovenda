@@ -880,46 +880,51 @@ const CASH_DISCOUNT_PERCENTAGE = 5;      // 5% OFF em Dinheiro (apenas Retirada 
 const CASH_SIGNAL_PERCENTAGE = 30;       // 30% de sinal obrigatório via PIX
 const TAXA_JUROS_CARTAO = 0.0239;        // 2,39% a.m. (2x a 12x)
 
-// Taxa padrão adicional para Feriados e Datas Especiais (R$ 19,90)
-const HOLIDAY_DEFAULT_FEE = 0.00 ;
-const HOLIDAY_FEE_DELIVERY_ONLY = true;  // true = cobra adicional apenas quando for Entrega (frete)
+// Mantido como fallback caso alguma função abaixo utilize (não trava mais os valores individuais)
+const HOLIDAY_DEFAULT_FEE = 0.00;
+const HOLIDAY_FEE_DELIVERY_ONLY = true;  // true = cobra adicional de feriado/data especial apenas quando for Entrega (frete)
 
-// Feriados comuns (abrem com horário de Sábado/Segunda/Feriado + taxa adicional configurada acima)
+// ============================================================
+// FERIADOS (EDITE O 'fee' DE CADA FERIADO INDIVIDUALMENTE)
+// Ex: fee: 0.00 (sem taxa) | fee: 19.90 (cobra R$ 19,90 neste dia)
+// ============================================================
 const HOLIDAYS = {
-  '2026-12-08': { descricao: 'Feriado (Imaculada Conceição)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-02-09': { descricao: 'Feriado (Carnaval)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-03-26': { descricao: 'Feriado (Sexta-feira Santa)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-04-21': { descricao: 'Feriado (Tiradentes)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-05-01': { descricao: 'Feriado (Dia do Trabalho)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-05-27': { descricao: 'Feriado (Corpus Christi)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-08-15': { descricao: 'Feriado (Assunção de N. Sra.)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-09-07': { descricao: 'Feriado (Independência)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-10-12': { descricao: 'Feriado (N. Sra. Aparecida)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-11-02': { descricao: 'Feriado (Finados)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-11-15': { descricao: 'Feriado (Proclamação da República)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-11-20': { descricao: 'Feriado (Consciência Negra)', fee: HOLIDAY_DEFAULT_FEE },
-  '2027-12-08': { descricao: 'Feriado (Imaculada Conceição)', fee: HOLIDAY_DEFAULT_FEE }
+  '2026-12-08': { descricao: 'Feriado (Imaculada Conceição)',      fee: 0.00 },
+  '2027-02-09': { descricao: 'Feriado (Carnaval)',                 fee: 0.00 },
+  '2027-03-26': { descricao: 'Feriado (Sexta-feira Santa)',        fee: 0.00 },
+  '2027-04-21': { descricao: 'Feriado (Tiradentes)',               fee: 0.00 },
+  '2027-05-01': { descricao: 'Feriado (Dia do Trabalho)',          fee: 0.00 },
+  '2027-05-27': { descricao: 'Feriado (Corpus Christi)',           fee: 0.00 },
+  '2027-08-15': { descricao: 'Feriado (Assunção de N. Sra.)',      fee: 0.00 },
+  '2027-09-07': { descricao: 'Feriado (Independência)',            fee: 0.00 },
+  '2027-10-12': { descricao: 'Feriado (N. Sra. Aparecida)',        fee: 0.00 },
+  '2027-11-02': { descricao: 'Feriado (Finados)',                  fee: 0.00 },
+  '2027-11-15': { descricao: 'Feriado (Proclamação da República)', fee: 0.00 },
+  '2027-11-20': { descricao: 'Feriado (Consciência Negra)',        fee: 0.00 },
+  '2027-12-08': { descricao: 'Feriado (Imaculada Conceição)',      fee: 0.00 }
 };
 
-// Datas Especiais (4 modelos prontos — basta alterar data, horários ou taxa 'fee')
+// ============================================================
+// DATAS ESPECIAIS (EDITE DATA, HORÁRIOS E O 'fee' DE CADA UMA)
+// ============================================================
 const SPECIAL_DATES = {
   '2026-12-25': {
     descricao: 'Natal',
-    fee: HOLIDAY_DEFAULT_FEE,
+    fee: 0.00,
     horarios: [
       { start: '09:00', end: '12:00', label: '09:00 às 12:00' }
     ]
   },
   '2027-01-01': {
     descricao: 'Ano Novo',
-    fee: HOLIDAY_DEFAULT_FEE,
+    fee: 0.00,
     horarios: [
       { start: '09:00', end: '12:00', label: '09:00 às 12:00' }
     ]
   },
   '2027-06-12': {
     descricao: 'Dia dos Namorados',
-    fee: HOLIDAY_DEFAULT_FEE,
+    fee: 0.00,
     horarios: [
       { start: '07:30', end: '11:30', label: '07:30 às 11:30' },
       { start: '11:30', end: '15:30', label: '11:30 às 15:30' },
@@ -928,14 +933,16 @@ const SPECIAL_DATES = {
   },
   '2027-12-25': {
     descricao: 'Natal 2027',
-    fee: HOLIDAY_DEFAULT_FEE,
+    fee: 0.00,
     horarios: [
       { start: '09:00', end: '12:00', label: '09:00 às 12:00' }
     ]
   }
 };
 
-// Grades de horários
+// ============================================================
+// GRADES DE HORÁRIOS (EDITE O 'fee' DA NOTURNA E DOMINGO AQUI)
+// ============================================================
 const ROUTE_TIMES = {
   tuesdayToFriday: [
     { start: '07:30', end: '10:30', label: '07:30 às 10:30' },
@@ -945,7 +952,7 @@ const ROUTE_TIMES = {
     { start: '14:30', end: '16:30', label: '14:30 às 16:30' },
     { start: '15:30', end: '17:30', label: '15:30 às 17:30' },
     { start: '17:00', end: '19:00', label: '17:00 às 19:00' },
-    { start: '19:30', end: '21:30', label: '19:30 às 21:30 (adicional R$ 29,90 noturna - frete exclusivo)', nightFee: true, fee: 29.90, deliveryOnly: true, cutoffHour: 18, cutoffMinute: 0 }
+    { start: '19:30', end: '21:30', nightFee: true, fee: 29.90, deliveryOnly: true, cutoffHour: 18, cutoffMinute: 0 }
   ],
   mondaySaturdayHoliday: [
     { start: '09:00', end: '10:30', label: '09:00 às 10:30' },
@@ -954,9 +961,32 @@ const ROUTE_TIMES = {
     { start: '13:00', end: '15:00', label: '13:00 às 15:00' }
   ],
   sundayUnlocked: [
-    { start: '08:00', end: '10:00', label: '08:00 às 10:00 (taxa adicional R$ 29,90)', sundayFee: true, fee: 29.90 }
+    { start: '08:00', end: '10:00', sundayFee: true, fee: 29.90 }
   ]
 };
+
+// Sincroniza automaticamente os textos (labels) com o valor de 'fee' configurado acima
+const formatarTaxaBR = (valor) => Number(valor || 0).toFixed(2).replace('.', ',');
+
+ROUTE_TIMES.tuesdayToFriday.forEach(slot => {
+  if (slot.nightFee !== undefined) {
+    const taxa = Number(slot.fee || 0);
+    slot.nightFee = taxa > 0;
+    slot.label = taxa > 0
+      ? `${slot.start} às ${slot.end} (adicional R$ ${formatarTaxaBR(taxa)} noturna${slot.deliveryOnly ? ' - frete exclusivo' : ''})`
+      : `${slot.start} às ${slot.end}${slot.deliveryOnly ? ' (frete exclusivo)' : ''}`;
+  }
+});
+
+ROUTE_TIMES.sundayUnlocked.forEach(slot => {
+  if (slot.sundayFee !== undefined) {
+    const taxa = Number(slot.fee || 0);
+    slot.sundayFee = taxa > 0;
+    slot.label = taxa > 0
+      ? `${slot.start} às ${slot.end} (taxa adicional R$ ${formatarTaxaBR(taxa)})`
+      : `${slot.start} às ${slot.end}`;
+  }
+});
 
 const coupons = {
   'ATIVAR1301': { type: 'percentage', value: 7, description: '7% de desconto nos produtos', minPurchase: 0, maxDiscount: 100, validUntil: '2026-12-31', limit: 1, unlimited: false },
