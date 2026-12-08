@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agendamento - Mundo Carol</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>emailjs.init({publicKey:"vyC9S0NouMR6WcLPm",blockHeadless:true,limitRate:{id:'app',throttle:10000}});</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://ddtiraoxbxexstozncwj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_JJBVWA5QR9N9WZTJ_PROcA_PaioDgKR';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
+<style>
+:root{--primary:#d63384;--primary-dark:#c22574;--secondary:#6c757d;--success:#28a745;--warning:#ffc107;--danger:#dc3545;--light:#f8f9fa;--dark:#343a40;--border:#dee2e6;--gray:#6c757d;--bg-light:#f8f9fa;--whatsapp:#25D366;--discount:#20c997;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;color:#333;background:linear-gradient(135deg,#f5f7fa 0%,#e4e8f0 100%);min-height:100vh;padding:10px;-webkit-tap-highlight-color:transparent;}
+.container{max-width:100%;margin:0 auto;}
+.header{text-align:center;margin-bottom:20px;padding:15px;background:white;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.08);border-bottom:3px solid var(--primary);}
+.header h1{color:var(--primary);font-size:18px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:10px;}
+.header p{color:var(--gray);font-size:14px;}
+.products-summary{background:linear-gradient(135deg,#e8f5e9 0%,#d4edda 100%);padding:15px;border-radius:10px;margin:15px 0;border-left:4px solid var(--success);}
+.products-summary h3{color:#155724;font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.products-list{max-height:160px;overflow-y:auto;margin:5px 0;}
+.product-summary-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #c3e6cb;font-size:13px;}
+.product-summary-item:last-child{border-bottom:none;}
+.form-page{display:none;background:white;padding:20px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.08);margin-bottom:15px;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.form-page.active{display:block;}
+.section{margin-bottom:25px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.section-title{color:var(--primary);font-size:18px;margin-bottom:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid #f0f0f0;flex-wrap:wrap;}
+.section-title i{font-size:18px;}
+.form-group{margin-bottom:15px;}
+.form-group label{display:block;font-weight:600;margin-bottom:6px;color:#444;font-size:14px;}
+.form-control{width:100%;padding:12px;border:2px solid var(--border);border-radius:8px;font-size:16px;transition:all 0.3s;background:white;-webkit-appearance:none;}
+.form-control:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(214,51,132,0.1);}
+.form-row{display:flex;gap:10px;}
+.form-row .form-group{flex:1;}
+.radio-group{margin:15px 0;}
+.radio-group p{font-weight:600;margin-bottom:12px;color:#444;font-size:14px;}
+.radio-option{display:flex;align-items:center;margin:10px 0;padding:12px;border:2px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.3s;background:white;}
+.radio-option:hover{border-color:var(--primary);background:rgba(214,51,132,0.03);}
+.radio-option input{width:18px;height:18px;margin-right:12px;cursor:pointer;}
+.radio-option label{cursor:pointer;flex:1;font-size:15px;margin:0;font-weight:500;}
+.alert{padding:12px;border-radius:8px;margin:15px 0;font-size:13px;}
+.alert-warning{background:#fff3cd;border:1px solid #ffeaa7;color:#856404;}
+.alert-info{background:#e8f4fd;border:1px solid #b6e0fe;color:#0c5460;}
+.alert-danger{background:#f8d7da;border:1px solid #f5c6cb;color:#721c24;}
+.alert-success{background:#d4edda;border:1px solid #c3e6cb;color:#155724;}
+.btn{display:inline-block;padding:14px 20px;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.3s;text-align:center;text-decoration:none;width:100%;}
+.btn-primary{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);color:white;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(214,51,132,0.3);}
+.btn-secondary{background:var(--secondary);color:white;}
+.btn-secondary:hover{background:#5a6268;transform:translateY(-2px);}
+.btn-success{background:var(--success);color:white;}
+.btn-success:hover{background:#218838;transform:translateY(-2px);}
+.btn-danger{background:var(--danger);color:white;}
+.btn-warning{background:#e67e22;color:white;}
+.btn-whatsapp{background:var(--whatsapp);color:white;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;padding:14px;margin:20px 0;width:100%;}
+.btn-whatsapp:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,211,102,0.3);}
+.btn-disabled{background:#adb5bd;cursor:not-allowed;}
+.btn-disabled:hover{transform:none;box-shadow:none;}
+.btn-small{padding:8px 12px;font-size:13px;width:auto;}
+.nav-buttons{display:flex;gap:10px;margin-top:25px;}
+.nav-buttons .btn{flex:1;}
+.hidden{display:none !important;}
+
+/* Calendário */
+.calendar-container{background:#f8f9fa;padding:15px;border-radius:10px;margin:15px 0;border:1px solid #e9ecef;}
+.calendar-nav-container{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;}
+.calendar-month-year{font-size:16px;font-weight:600;color:var(--primary);text-align:center;flex:1;order:2;}
+.calendar-nav{background:white;border:2px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:600;transition:all 0.3s;font-size:14px;user-select:none;}
+.calendar-nav:hover{border-color:var(--primary);background:rgba(214,51,132,0.05);}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.calendar-day-header{text-align:center;font-weight:600;padding:8px 0;color:var(--gray);font-size:12px;}
+.calendar-day{background:white;border:1px solid var(--border);border-radius:6px;padding:8px 2px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:13px;position:relative;min-height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:500;}
+.calendar-day:hover:not(.disabled){border-color:var(--primary);background:rgba(214,51,132,0.06);}
+.calendar-day.disabled{background:#f1f3f5;color:#adb5bd;cursor:not-allowed;border-color:#e9ecef;}
+.calendar-day.selected{background:var(--primary) !important;color:white !important;border-color:var(--primary) !important;font-weight:700;}
+.calendar-day.no-delivery{background:#f8d7da;color:#721c24;border-color:#f5c6cb;}
+.calendar-day.no-delivery.disabled{cursor:not-allowed;}
+.calendar-day.special-day{background:#d4edda;border-color:#8fd19e;color:#155724;font-weight:600;}
+.calendar-day.holiday-day{background:#fff3cd;border-color:#ffe082;color:#856404;font-weight:600;}
+.calendar-day.partial-blocked{border:2px solid #fd7e14;background:#fff8f0;}
+.calendar-day.unlocked-sunday{background:#e3f2fd;border-color:#90caf9;color:#0d47a1;font-weight:600;}
+.calendar-day-tag{font-size:9px;line-height:1;margin-top:2px;font-weight:700;text-transform:uppercase;}
+.calendar-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;margin-top:10px;color:#555;}
+.legend-item{display:inline-flex;align-items:center;gap:5px;}
+.legend-dot{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid #ccc;}
+
+/* Controle de Agenda do Vendedor */
+.vendor-calendar-section{background:linear-gradient(135deg,#fff5f8 0%,#fce7f3 100%);padding:18px;border-radius:10px;margin:18px 0;border:2px solid #f5c2d7;}
+.vendor-calendar-section h3{color:var(--primary-dark);font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.vendor-day-editor{background:white;border-radius:8px;padding:15px;margin-top:12px;border:2px solid var(--primary);}
+.vendor-slot-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid #dee2e6;border-radius:6px;margin:6px 0;cursor:pointer;transition:all 0.2s;}
+.vendor-slot-item:hover{background:#f8f9fa;}
+.vendor-slot-item.blocked{background:#fff5f5;border-color:#f5c6cb;color:#721c24;}
+.vendor-slot-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:12px;}
+.vendor-slot-badge.open{background:#d4edda;color:#155724;}
+.vendor-slot-badge.lotado{background:#dc3545;color:white;}
+.vendor-blocks-summary{background:white;padding:10px 12px;border-radius:6px;border:1px solid #dee2e6;font-size:12.5px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+
+/* Horários Cliente */
+.time-options{margin-top:15px;}
+.time-option{background:white;border:2px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;cursor:pointer;transition:all 0.25s;}
+.time-option:hover:not(.disabled){border-color:var(--primary);background:rgba(214,51,132,0.03);}
+.time-option.selected{background:rgba(214,51,132,0.08);border-color:var(--primary);font-weight:600;}
+.time-option.disabled{background:#f8f9fa;color:#999;cursor:not-allowed;border-color:#e9ecef;}
+.lotado-badge{background:#dc3545;color:white;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px;white-space:nowrap;}
+
+/* Pagamento Cartão / Parcelas / Dinheiro */
+.extra-card-fields{background:#f8f9fa;border:1px solid #dee2e6;border-radius:8px;padding:14px;margin:10px 0 15px 0;}
+.parcelas-box{background:#f8f9fa;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0;}
+.parcelas-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px;font-size:12px;}
+.parcela-linha{background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:6px 8px;display:flex;justify-content:space-between;}
+.parcela-linha.sem-juros{border-color:#86efac;background:#f0fdf4;font-weight:700;color:#166534;}
+.dinheiro-box{background:#f0fdf4;border:2px solid #86efac;border-radius:10px;padding:14px;margin:10px 0 15px 0;}
+.troco-radios{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.troco-btn{flex:1;min-width:130px;padding:10px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-size:13px;font-weight:600;cursor:pointer;}
+.troco-btn.active{border-color:#28a745;background:#d4edda;color:#155724;}
+
+.review-item{display:flex;justify-content:space-between;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #f0f0f0;font-size:14px;gap:10px;}
+.review-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.review-label{font-weight:600;color:var(--gray);flex:1;}
+.review-value{font-weight:500;text-align:right;flex:1.2;word-break:break-word;}
+.total-section{background:linear-gradient(135deg,#f8f9fa 0%,#e9ecef 100%);padding:20px;border-radius:10px;margin:20px 0;}
+.total-item{display:flex;justify-content:space-between;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #ddd;font-size:14px;}
+.total-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.total-final{font-size:18px;font-weight:700;color:var(--primary);margin-top:10px;}
+.payment-details{background:white;border-radius:10px;padding:20px;box-shadow:0 3px 10px rgba(0,0,0,0.08);margin:20px 0;}
+.pix-key-container{background:linear-gradient(135deg,#f8f9fa 0%,#e9ecef 100%);padding:20px;border-radius:10px;text-align:center;margin:15px 0;border:2px dashed var(--primary);}
+.pix-key{background:white;padding:12px;border-radius:8px;font-size:16px;font-weight:700;margin:10px 0;border:2px solid var(--border);word-break:break-all;cursor:pointer;}
+.pix-copia-cola{background:white;padding:10px;border-radius:8px;font-size:11px;font-family:monospace;border:1px solid var(--border);word-break:break-all;max-height:85px;overflow-y:auto;text-align:left;margin:10px 0;}
+.pix-qr-wrapper{display:inline-block;background:white;padding:12px;border-radius:10px;border:2px solid #dee2e6;margin:10px auto;}
+.pix-info{font-size:12px;color:#666;margin-top:8px;text-align:center;}
+.success-page{text-align:center;padding:20px;}
+.success-icon{font-size:60px;color:var(--success);margin-bottom:15px;}
+.success-title{color:var(--success);font-size:24px;margin-bottom:10px;}
+.success-subtitle{color:var(--gray);font-size:16px;margin-bottom:25px;max-width:600px;margin-left:auto;margin-right:auto;}
+.info-card{background:white;border-radius:10px;padding:20px;margin:20px 0;box-shadow:0 3px 10px rgba(0,0,0,0.05);border-left:4px solid var(--primary);text-align:left;}
+.info-card h3{color:var(--primary);margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:16px;}
+.frete-display{font-size:13px;color:var(--gray);margin-top:5px;text-align:right;}
+.frete-value{font-weight:600;color:var(--success);}
+.copy-btn{background:var(--secondary);color:white;margin-top:10px;padding:10px 15px;}
+.copy-btn:hover{background:#5a6268;}
+.generated-link-container{margin-top:15px;}
+.generated-link{background:#f8f9fa;padding:12px;border-radius:8px;word-break:break-all;font-size:13px;border:1px solid #dee2e6;text-align:left;margin-bottom:10px;}
+.product-row{background:#f8f9fa;padding:15px;border-radius:8px;margin-bottom:15px;border:1px solid #dee2e6;position:relative;}
+.product-row .form-row{align-items:flex-end;}
+.product-row .form-group{margin-bottom:0;}
+.product-row .remove-btn{position:absolute;top:5px;right:5px;background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;padding:5px;}
+.expired-message{background-color:#f8d7da;padding:20px;border-radius:10px;margin:20px 0;border-left:4px solid #dc3545;text-align:center;}
+.expired-message h2{color:#721c24;margin-bottom:15px;}
+.expired-message p{color:#721c24;margin-bottom:15px;text-align:left;}
+.payment-option-header{background:#e8f5e9;padding:20px;border-radius:10px;margin:20px 0;border:2px solid #86efac;text-align:center;}
+.payment-option-header h3{color:#155724;margin-bottom:10px;}
+.whatsapp-discreto{background:white;border:2px solid var(--whatsapp);color:var(--whatsapp);padding:10px 15px;border-radius:8px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;margin:15px auto;width:auto;min-width:200px;transition:all 0.3s;cursor:pointer;}
+.whatsapp-discreto:hover{background:var(--whatsapp);color:white;transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,211,102,0.3);}
+.copy-success{color:var(--success);font-weight:600;text-align:center;margin-top:10px;font-size:14px;display:none;}
+.copy-success.show{display:block;animation:fadeIn 0.3s;}
+.taxa-item{color:#dc3545;font-weight:600;}
+.taxa-label{color:#dc3545;}
+.toast-notification{position:fixed;bottom:20px;right:20px;background:var(--danger);color:white;padding:15px 20px;border-radius:8px;box-shadow:0 4px 15px rgba(0,0,0,0.2);z-index:1000;display:flex;align-items:center;gap:10px;max-width:350px;animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.toast-notification.success{background:var(--success);}
+.toast-notification.warning{background:var(--warning);color:#333;}
+.toast-close{background:none;border:none;color:white;font-size:20px;cursor:pointer;margin-left:auto;}
+.field-error{border-color:var(--danger) !important;background-color:#fff5f5 !important;}
+.error-text{color:var(--danger);font-size:12px;margin-top:5px;display:none;}
+.error-text.show{display:block;}
+.progress-indicator{display:flex;justify-content:center;align-items:center;margin-bottom:20px;gap:5px;}
+.progress-step{width:12px;height:12px;border-radius:50%;background:#dee2e6;transition:all 0.3s;}
+.progress-step.active{background:var(--primary);transform:scale(1.2);}
+.progress-step.completed{background:var(--success);}
+.clear-all-btn{background:var(--danger);color:white;margin-top:10px;padding:10px 15px;border-radius:6px;border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px;justify-content:center;width:auto;min-width:180px;}
+.clear-section{text-align:center;margin:20px 0;padding:15px;border:2px dashed #dee2e6;border-radius:10px;display:flex;justify-content:center;}
+.vendedor-summary{background:#e8f4fd;padding:10px;border-radius:8px;margin:10px 0;font-size:14px;border:1px solid #bbdefb;font-weight:600;}
+.vendedor-summary-simples{background:#f8f9fa;padding:12px 15px;border-radius:8px;margin:10px 0;font-size:14px;border:1px solid #dee2e6;font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+.vendedor-label{color:#6c757d;font-weight:600;}
+.vendedor-value{color:var(--primary);font-weight:700;}
+.cupom-valid{background:#d4edda;color:#155724;padding:12px;border-radius:6px;margin:10px 0;border-left:4px solid #28a745;font-size:13px;}
+.cupom-invalid{background:#f8d7da;color:#721c24;padding:12px;border-radius:6px;margin:10px 0;border-left:4px solid #dc3545;font-size:13px;}
+.desconto-item{color:var(--discount);font-weight:600;}
+.desconto-label{color:var(--discount);}
+.desconto-badge{background:var(--discount);color:white;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-left:6px;}
+.pix-discount-badge{background:#20c997;color:white;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:600;margin-left:8px;}
+.pedido-numero{background:linear-gradient(135deg,#6c757d 0%,#495057 100%);color:white;padding:15px;border-radius:10px;text-align:center;margin:20px 0;font-size:24px;font-weight:700;letter-spacing:2px;border:3px solid #dee2e6;}
+.cupom-discreto{margin:15px 0;padding:12px;background:#f8f9fa;border-radius:8px;border:1px solid #dee2e6;}
+.cupom-discreto .form-row{align-items:center;gap:8px;}
+.cupom-discreto input{padding:8px;font-size:14px;background:#fff;}
+.cupom-discreto .btn-small{padding:9px 14px;font-size:13px;background:#6c757d;color:white;border:none;border-radius:6px;cursor:pointer;}
+.anonymous-checkbox{margin:15px 0;padding:15px;background:#f8f9fa;border-radius:8px;border:1px solid #dee2e6;}
+.anonymous-checkbox label{display:flex;align-items:center;cursor:pointer;font-weight:600;color:#333;}
+.anonymous-checkbox input{margin-right:10px;width:18px;height:18px;}
+.anonymous-tag{background:#dc3545;color:white;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;margin-left:8px;}
+.frete-options-container{margin-top:15px;}
+.frete-option{background:white;padding:15px;border-radius:8px;margin:10px 0;border:2px solid #dee2e6;}
+.frete-option h4{margin-bottom:10px;color:var(--primary);display:flex;align-items:center;gap:8px;}
+.frete-option-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.frete-option-row label{font-size:14px;color:#666;min-width:150px;}
+.bloqueio-outra-cidade{background:#f8d7da;padding:20px;border-radius:10px;margin:20px 0;border-left:4px solid #dc3545;text-align:center;}
+.config-section{background:linear-gradient(135deg,#f8f9fa 0%,#e9ecef 100%);padding:20px;border-radius:10px;margin:20px 0;border:2px solid #dee2e6;}
+.config-section h3{color:var(--primary);margin-bottom:15px;display:flex;align-items:center;gap:8px;font-size:16px;}
+.config-option{background:white;padding:15px;border-radius:8px;margin:10px 0;border:1px solid #dee2e6;}
+.compact-info{background:#f8f9fa;padding:10px;border-radius:6px;margin:8px 0;font-size:12px;color:#666;border-left:3px solid #dee2e6;}
+.prazo-minimo-section{background:linear-gradient(135deg,#e8f5e9 0%,#d4edda 100%);padding:15px;border-radius:8px;margin:15px 0;border-left:4px solid var(--success);}
+.prazo-minimo-section h3{color:#155724;font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.prazo-minimo-info{font-size:13px;color:#666;margin-top:8px;padding:10px;background:white;border-radius:6px;border:1px solid #c3e6cb;}
+.enviando-pedido-container{text-align:center;padding:30px 20px;}
+.enviando-icon{font-size:50px;color:var(--primary);margin-bottom:20px;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%{transform:scale(1);}50%{transform:scale(1.1);}100%{transform:scale(1);}}
+.enviando-titulo{color:var(--primary);font-size:22px;margin-bottom:15px;}
+.enviando-subtitulo{color:var(--gray);font-size:16px;margin-bottom:25px;max-width:600px;margin-left:auto;margin-right:auto;}
+.contador-regressivo{background:linear-gradient(135deg,#e3f2fd 0%,#bbdefb 100%);padding:20px;border-radius:10px;margin:20px 0;border-left:4px solid #2196f3;font-size:18px;font-weight:700;color:#0d47a1;}
+.contador-numero{font-size:32px;font-weight:800;color:var(--primary);margin:0 5px;}
+.status-mensagem{background:white;padding:15px;border-radius:8px;margin:15px 0;border:2px solid #dee2e6;font-size:15px;line-height:1.5;}
+.tentativa-info{font-size:13px;color:#666;margin-top:10px;padding:8px;background:#f8f9fa;border-radius:6px;border:1px solid #dee2e6;}
+.whatsapp-fallback-container{text-align:center;padding:30px 20px;animation:fadeIn 0.5s;}
+.whatsapp-fallback-icon{font-size:60px;color:var(--whatsapp);margin-bottom:20px;}
+.whatsapp-fallback-titulo{color:#25D366;font-size:22px;margin-bottom:15px;}
+.whatsapp-fallback-btn{background:var(--whatsapp);color:white;padding:18px 30px;border-radius:10px;font-size:18px;font-weight:700;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:12px;margin:20px 0;transition:all 0.3s;box-shadow:0 4px 15px rgba(37,211,102,0.3);}
+@media(max-width:480px){
+.header h1{font-size:16px;}
+.form-page{padding:15px;}
+.calendar-day{padding:6px 1px;font-size:12px;min-height:36px;}
+.calendar-nav-container{flex-direction:column;align-items:stretch;}
+.calendar-nav{order:3;margin-top:5px;text-align:center;}
+.calendar-month-year{order:1;}
+.pix-key{font-size:15px;padding:10px;}
+.btn{padding:12px 16px;font-size:15px;}
+.nav-buttons{flex-direction:row;flex-wrap:wrap;}
+.nav-buttons .btn{min-width:120px;}
+.review-item{flex-direction:column;gap:4px;}
+.review-label,.review-value{text-align:left;width:100%;}
+.form-row{flex-direction:column;gap:0;}
+.section-title{font-size:16px;}
+.product-row .form-row{flex-direction:column;}
+.product-row .form-group{width:100%;}
+.toast-notification{left:10px;right:10px;bottom:10px;max-width:none;}
+.pedido-numero{font-size:18px;padding:12px;}
+.parcelas-grid{grid-template-columns:1fr;}
+}
+@media(min-width:768px){.container{max-width:740px;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="expiredMessage" class="expired-message hidden">
+    <h2><i class="fas fa-exclamation-triangle"></i> Link Inválido ou Expirado</h2>
+    <p>Este link de pedido não pôde ser carregado.</p>
+    <p>Entre em contato com o atendente para receber um novo link.</p>
+    <button class="whatsapp-discreto" onclick="contactWhatsApp()">
+      <i class="fab fa-whatsapp"></i> WhatsApp: (31) 98323-8087
+    </button>
+  </div>
+
+  <div id="mainHeader" class="header">
+    <h1><i class="fas fa-calendar-alt"></i> Agendamento Mundo Carol</h1>
+  </div>
+
+  <div id="productsSummary" class="products-summary">
+    <h3><i class="fas fa-box"></i> Produtos do Pedido</h3>
+    <div id="productsList" class="products-list"></div>
+  </div>
+
+  <div class="progress-indicator" id="progressIndicator">
+    <div class="progress-step active" id="step1"></div>
+    <div class="progress-step" id="step2"></div>
+    <div class="progress-step" id="step3"></div>
+    <div class="progress-step" id="step4"></div>
+    <div class="progress-step" id="step5"></div>
+    <div class="progress-step" id="step6"></div>
+  </div>
+
+  <div id="toastNotification" class="toast-notification hidden">
+    <i class="fas fa-exclamation-circle"></i>
+    <span id="toastMessage"></span>
+    <button class="toast-close" onclick="closeToast()">&times;</button>
+  </div>
+
+  <!-- PÁGINA 1 -->
+  <div id="page1" class="form-page active">
+    <div id="vendedorSectionNormal" class="section">
+      <h2 class="section-title"><i class="fas fa-user-tie"></i> Dados do Vendedor</h2>
+      <div class="form-group">
+        <label for="vendedorNome">Nome do Vendedor:</label>
+        <input type="text" id="vendedorNome" class="form-control" placeholder="Digite seu nome completo" required>
+        <div class="error-text" id="errorVendedorNome"></div>
+      </div>
+      <div class="anonymous-checkbox">
+        <label><input type="checkbox" id="pedidoAnonimo"> Marcar como Pedido Anônimo</label>
+      </div>
+      <div id="vendedorSummary" class="vendedor-summary hidden">
+        <strong>Vendedor:</strong> <span id="vendedorNomeDisplay">-</span>
+        <span id="anonimoTagDisplay" class="hidden anonymous-tag">ANÔNIMO</span>
+      </div>
+    </div>
+
+    <div id="vendedorSectionLink" class="section hidden">
+      <div id="vendedorDisplay" class="vendedor-summary-simples">
+        <div>
+          <span class="vendedor-label">Vendedor:</span>
+          <span class="vendedor-value" id="vendedorNomeDisplayLink">-</span>
+          <span id="anonimoTagDisplayLink" class="hidden anonymous-tag">ANÔNIMO</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="prazoMinimoSection" class="prazo-minimo-section" style="display:none;">
+      <h3><i class="fas fa-calendar-plus"></i> Prazo Mínimo para Entrega</h3>
+      <div class="form-group">
+        <label for="prazoMinimo">Dias mínimos para entrega:</label>
+        <input type="number" id="prazoMinimo" class="form-control" min="0" value="0" placeholder="Ex: 2 (bloqueia hoje e amanhã)">
+        <div class="error-text" id="errorPrazoMinimo"></div>
+      </div>
+      <div class="prazo-minimo-info">
+        <p><strong>Exemplo:</strong> Se colocar "2", os dias de hoje e amanhã serão bloqueados. O cliente poderá agendar apenas a partir de depois de amanhã.</p>
+      </div>
+    </div>
+
+    <div id="taxaPersonalizadaSection" class="config-section" style="display:none;">
+      <h3><i class="fas fa-receipt"></i> Taxa Personalizada</h3>
+      <div class="radio-group">
+        <div class="radio-option"><input type="radio" name="addCustomTax" value="no" id="addCustomTaxNo" checked><label for="addCustomTaxNo">Sem taxa personalizada</label></div>
+        <div class="radio-option"><input type="radio" name="addCustomTax" value="yes" id="addCustomTaxYes"><label for="addCustomTaxYes">Adicionar taxa personalizada</label></div>
+      </div>
+      <div id="taxaPersonalizadaDetails" class="hidden">
+        <div class="config-option">
+          <div class="form-group">
+            <label for="taxaPersonalizadaDescricao">Descrição da Taxa:</label>
+            <input type="text" id="taxaPersonalizadaDescricao" class="form-control" placeholder="Ex: Taxa de embalagem especial">
+            <div class="error-text" id="errorTaxaPersonalizadaDescricao"></div>
+          </div>
+          <div class="form-group">
+            <label for="taxaPersonalizadaValor">Valor da Taxa (R$):</label>
+            <input type="number" id="taxaPersonalizadaValor" class="form-control" min="0" step="0.01" placeholder="0,00">
+            <div class="error-text" id="errorTaxaPersonalizadaValor"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="freteConfigSection" class="config-section" style="display:none;">
+      <h3><i class="fas fa-truck"></i> Configuração de Frete</h3>
+      <div class="radio-group">
+        <div class="radio-option"><input type="radio" name="allowOtherCity" value="no" id="allowOtherCityNo" checked><label for="allowOtherCityNo">Somente cidades da lista</label></div>
+        <div class="radio-option"><input type="radio" name="allowOtherCity" value="yes" id="allowOtherCityYes"><label for="allowOtherCityYes">Permitir outras cidades</label></div>
+      </div>
+      <div id="freteConfigDetails" class="hidden">
+        <div class="config-option">
+          <div class="form-group"><label for="freteTipo">Tipo de Frete:</label><input type="text" id="freteTipo" class="form-control" placeholder="Ex: Correios PAC"><div class="error-text" id="errorFreteTipo"></div></div>
+          <div class="form-group"><label for="fretePrazo">Prazo Médio:</label><input type="text" id="fretePrazo" class="form-control" placeholder="Ex: 5-10 dias úteis"><div class="error-text" id="errorFretePrazo"></div></div>
+          <div class="form-group"><label for="freteValor">Valor do Frete (R$):</label><input type="number" id="freteValor" class="form-control" min="0" step="0.01" placeholder="0,00"><div class="error-text" id="errorFreteValor"></div></div>
+        </div>
+      </div>
+      <div id="freteOptionsContainer" class="frete-options-container">
+        <div class="frete-option">
+          <h4><i class="fas fa-percentage"></i> Opções de Frete Avulsas</h4>
+          <div class="frete-option-row">
+            <label for="freteGratis">Frete Grátis:</label>
+            <input type="checkbox" id="freteGratis">
+            <span style="color:var(--success);font-size:14px;">(Zera qualquer frete da lista)</span>
+          </div>
+          <div class="frete-option-row">
+            <label for="descontoFreteValor">Desconto no Frete (R$):</label>
+            <input type="number" id="descontoFreteValor" class="form-control" min="0" step="0.01" placeholder="0,00" style="flex:1;max-width:150px;">
+            <div class="error-text" id="errorDescontoFreteValor"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="productSection">
+      <div class="section-title">
+        <span><i class="fas fa-box"></i> Produtos do Pedido</span>
+        <button type="button" class="btn btn-primary btn-small" id="addProductBtn"><i class="fas fa-plus"></i> Adicionar Produto</button>
+      </div>
+      <div id="productsContainer">
+        <div class="product-row" id="productRow1">
+          <button type="button" class="remove-btn" style="display:none;"><i class="fas fa-times"></i></button>
+          <div class="form-row">
+            <div class="form-group" style="flex:0.5;"><label for="productQuantity1">Qtde</label><input type="number" id="productQuantity1" class="form-control product-quantity" min="1" value="1"></div>
+            <div class="form-group" style="flex:0.8;"><label for="productCode1">Código</label><input type="text" id="productCode1" class="form-control product-code" placeholder="Ex: 060"></div>
+            <div class="form-group" style="flex:2;"><label for="productName1">Descrição</label><input type="text" id="productName1" class="form-control product-name" placeholder="Descrição do produto" required><div class="error-text" id="errorProductName1"></div></div>
+            <div class="form-group" style="flex:1;"><label for="productPrice1">Preço (R$)</label><input type="number" id="productPrice1" class="form-control product-price" min="0" step="0.01" placeholder="0,00" required><div class="error-text" id="errorProductPrice1"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOVO: CALENDÁRIO DE CONTROLE DO VENDEDOR (ANTES DE GERAR O LINK) -->
+      <div id="vendorCalendarSection" class="vendor-calendar-section">
+        <h3><i class="fas fa-calendar-times"></i> Controle de Dias e Horários (Somente para este Link)</h3>
+        <p style="font-size:13px;color:#555;margin-bottom:10px;">
+          Clique em um dia abaixo para <strong>bloquear o dia inteiro</strong>, marcar <strong>horários lotados</strong> ou <strong>liberar um domingo</strong> apenas para este cliente.
+        </p>
+        <div class="calendar-container" style="background:white;margin:10px 0;">
+          <div class="calendar-nav-container">
+            <span class="calendar-nav" id="vendorPrevMonth"><i class="fas fa-chevron-left"></i> Mês Anterior</span>
+            <span id="vendorCurrentMonthYear" class="calendar-month-year"></span>
+            <span class="calendar-nav" id="vendorNextMonth">Próximo Mês <i class="fas fa-chevron-right"></i></span>
+          </div>
+          <div id="vendorCalendar" class="calendar"></div>
+          <div class="calendar-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#fff;"></span> Livre</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#fff3cd;"></span> Feriado</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#d4edda;"></span> Data Especial</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f8d7da;"></span> Bloqueado / Domingo</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#fff8f0;border:2px solid #fd7e14;"></span> Horário(s) Lotado(s)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#e3f2fd;"></span> Domingo Liberado</span>
+          </div>
+        </div>
+
+        <div id="vendorDayEditor" class="vendor-day-editor hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;border-bottom:1px solid #eee;padding-bottom:8px;">
+            <strong id="vendorSelectedDayTitle" style="color:var(--primary);font-size:15px;">Dia selecionado</strong>
+            <button type="button" class="btn btn-secondary btn-small" onclick="closeVendorDayEditor()">Fechar</button>
+          </div>
+          <div id="vendorDayActions" style="margin-bottom:12px;"></div>
+          <div id="vendorDaySlotsContainer"></div>
+        </div>
+
+        <div class="vendor-blocks-summary">
+          <span id="vendorBlocksSummaryText">Nenhum bloqueio personalizado definido.</span>
+          <button type="button" class="btn btn-danger btn-small" onclick="clearVendorCalendarBlocks()">Limpar Bloqueios</button>
+        </div>
+      </div>
+
+      <div id="clearAllSection" class="clear-section">
+        <button type="button" class="clear-all-btn" id="clearAllBtn"><i class="fas fa-trash-alt"></i> Limpar Todos os Dados</button>
+      </div>
+
+      <div id="linkGeneratorSection">
+        <button type="button" class="btn btn-primary" id="generateLinkBtn">Gerar Link para Cliente</button>
+        <div id="generatedLinkContainer" class="generated-link-container hidden">
+          <h3 class="section-title">Link Gerado:</h3>
+          <div id="generatedLink" class="generated-link"></div>
+          <button type="button" id="copyLinkBtn" class="btn copy-btn">Copiar Link</button>
+          <div class="compact-info"><p><strong>Instruções:</strong> Envie para seu cliente via WhatsApp.</p></div>
+          <p class="copy-success" id="copySuccess">✅ Link copiado automaticamente!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title"><i class="fas fa-user"></i> Dados do Comprador</h2>
+      <div class="form-group"><label for="buyerName">Nome do Comprador:</label><input type="text" id="buyerName" class="form-control" required><div class="error-text" id="errorBuyerName"></div></div>
+      <div class="form-group"><label for="buyerPhone">Telefone:</label><input type="text" id="buyerPhone" class="form-control" placeholder="Ex: (31) 98323-8087 ou 31983238087" required><div class="error-text" id="errorBuyerPhone"></div></div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title"><i class="fas fa-user-check"></i> Dados do Presenteado</h2>
+      <div class="compact-info">
+        <p>Atenção: Preencha nome e telefone da pessoa presenteada apenas se a entrega do presente for para ela. Se a entrega for para você (comprador), repita seus dados.</p>
+      </div>
+      <div class="form-group"><label for="giftedName">Nome da Pessoa Presenteada:</label><input type="text" id="giftedName" class="form-control" required><div class="error-text" id="errorGiftedName"></div></div>
+      <div class="form-group"><label for="giftedPhone">Telefone do Presenteado:</label><input type="text" id="giftedPhone" class="form-control" placeholder="Ex: (31) 98323-8087 ou 31983238087" required><div class="error-text" id="errorGiftedPhone"></div></div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title"><i class="fas fa-truck"></i> Tipo de Entrega</h2>
+      <div class="radio-group">
+        <div class="radio-option"><input type="radio" name="deliveryType" id="delivery" value="delivery"><label for="delivery">Entrega no endereço fornecido</label></div>
+        <div class="radio-option"><input type="radio" name="deliveryType" id="pickup" value="pickup"><label for="pickup">Retirada na loja (São Geraldo - BH)</label></div>
+      </div>
+      <div class="error-text" id="errorDeliveryType"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn btn-secondary" id="prevPage1" disabled><i class="fas fa-arrow-left"></i> Anterior</button>
+      <button type="button" class="btn btn-primary" id="nextPage1">Próxima <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- PÁGINA 2 -->
+  <div id="page2" class="form-page">
+    <div class="section">
+      <h2 class="section-title"><i class="fas fa-map-marker-alt"></i> Endereço de Entrega</h2>
+      <div id="bloqueioOutraCidade" class="bloqueio-outra-cidade hidden">
+        <h3><i class="fas fa-exclamation-triangle"></i> Link não autorizado para envios para outras localidades</h3>
+        <p>Este link não está autorizado para envios para outras localidades.</p>
+        <button class="whatsapp-discreto" onclick="contactWhatsApp()"><i class="fab fa-whatsapp"></i> Solicitar Link Correto</button>
+      </div>
+      <div id="addressSelectionArea">
+        <div class="form-group">
+          <label for="deliveryCity">Para qual cidade enviaremos seu pedido?</label>
+          <select id="deliveryCity" class="form-control" required>
+            <option value="">Selecione sua cidade</option>
+            <option value="Belo Horizonte">Belo Horizonte</option>
+            <option value="Betim">Betim</option>
+            <option value="Contagem">Contagem</option>
+            <option value="Sabará">Sabará</option>
+            <option value="Ibirité">Ibirité</option>
+            <option value="Ribeirão das Neves">Ribeirão das Neves</option>
+            <option value="Santa Luzia">Santa Luzia</option>
+            <option value="Vespasiano">Vespasiano</option>
+            <option value="Lagoa Santa">Lagoa Santa</option>
+            <option value="Nova Lima">Nova Lima</option>
+            <option value="Nova Lima (Vila da Serra)">Nova Lima (Vila da Serra)</option>
+            <option value="other" id="otherCityOption">Outra Localidade ou Cidade</option>
+          </select>
+          <div class="error-text" id="errorDeliveryCity"></div>
+          <div id="shippingInfo" class="frete-display hidden"><span>Frete: <span id="freteValue" class="frete-value"></span></span></div>
+          <div id="otherCityFreteInfo" class="frete-display hidden"><i class="fas fa-info-circle"></i> <strong>Frete para outras cidades:</strong> <span id="otherCityFreteDetails">-</span></div>
+        </div>
+
+        <div id="addressFields">
+          <div class="form-row">
+            <div class="form-group"><label for="street">Rua:</label><input type="text" id="street" class="form-control" placeholder="Ex: Rua das Flores" required><div class="error-text" id="errorStreet"></div></div>
+            <div class="form-group"><label for="number">Número:</label><input type="text" id="number" class="form-control" placeholder="Ex: 123" required><div class="error-text" id="errorNumber"></div></div>
+          </div>
+          <div class="form-group"><label for="complement">Complemento (ap/bloco/loja/etc):</label><input type="text" id="complement" class="form-control"></div>
+          <div class="form-group"><label for="neighborhood">Bairro:</label><input type="text" id="neighborhood" class="form-control" required><div class="error-text" id="errorNeighborhood"></div></div>
+          <div id="otherCityNameField" class="form-group hidden"><label for="otherCityName">Nome da Cidade:</label><input type="text" id="otherCityName" class="form-control" placeholder="Ex: São Paulo, Rio de Janeiro..."><div class="error-text" id="errorOtherCityName"></div></div>
+          <div id="cepField" class="form-group hidden"><label for="cep">CEP:</label><input type="text" id="cep" class="form-control" placeholder="Ex: 31050650 (apenas números)" maxlength="8" oninput="this.value=this.value.replace(/\D/g,'')"><div class="error-text" id="errorCep"></div></div>
+          <div class="form-group"><label for="referencePoint">Ponto de referência ou CEP:</label><input type="text" id="referencePoint" class="form-control" placeholder="Ex: Próximo ao supermercado X"></div>
+        </div>
+
+        <div id="vendedorFreteConfigInfo" class="alert alert-warning hidden">
+          <h3><i class="fas fa-shipping-fast"></i> Frete Configurado pelo Vendedor</h3>
+          <p><strong>Tipo:</strong> <span id="displayFreteTipo"></span></p>
+          <p><strong>Prazo:</strong> <span id="displayFretePrazo">-</span></p>
+          <p><strong>Valor:</strong> <span id="displayFreteValor">R$ 0,00</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button type="button" class="btn btn-secondary" id="prevPage2"><i class="fas fa-arrow-left"></i> Anterior</button>
+      <button type="button" class="btn btn-primary" id="nextPage2">Próxima <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- PÁGINA 3 -->
+  <div id="page3" class="form-page">
+    <div class="section">
+      <h2 class="section-title"><i class="fas fa-calendar-alt"></i> Data de Entrega/Retirada</h2>
+      <div id="otherCityScheduleWarning" class="alert alert-info hidden">
+        <h3><i class="fas fa-info-circle"></i> Entrega para Outra Cidade</h3>
+        <p>Para entregas em outras cidades, o prazo de entrega será informado após a confirmação do pagamento.</p>
+      </div>
+      <div id="calendarContainer" class="calendar-container">
+        <div class="calendar-nav-container">
+          <span class="calendar-nav" id="prevMonth"><i class="fas fa-chevron-left"></i> Mês Anterior</span>
+          <span id="currentMonthYear" class="calendar-month-year"></span>
+          <span class="calendar-nav" id="nextMonth">Próximo Mês <i class="fas fa-chevron-right"></i></span>
+        </div>
+        <div id="calendar" class="calendar"></div>
+        <div id="prazoMinimoCalendarAlert" class="alert alert-info hidden" style="margin-top:10px;font-size:12px;"></div>
+      </div>
+      <div id="noDeliveryMessage" class="alert alert-warning hidden">
+        <p><strong>Nesse dia não teremos disponibilidade.</strong> Selecione outro dia.</p>
+        <button type="button" class="btn btn-secondary" id="resetCalendarBtn" style="margin-top:8px;">Voltar para opções</button>
+      </div>
+      <div id="timeOptions" class="time-options hidden">
+        <h3 class="section-title"><i class="fas fa-clock"></i> Horários Disponíveis</h3>
+        <div id="deliveryOptionsContainer"></div>
+        <div class="error-text" id="errorDeliveryTime"></div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button type="button" class="btn btn-secondary" id="prevPage3"><i class="fas fa-arrow-left"></i> Anterior</button>
+      <button type="button" class="btn btn-primary" id="nextPage3">Próxima <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- PÁGINA 4 -->
+  <div id="page4" class="form-page">
+    <div class="section">
+      <h2 class="section-title"><i class="fas fa-envelope"></i> Cartão de Mensagem</h2>
+      <div class="radio-group">
+        <p>Gostaria de Enviar um Cartão? (Sem custo adicional)</p>
+        <div class="radio-option"><input type="radio" name="sendCard" value="yes" id="sendCardYes"><label for="sendCardYes">Sim, quero enviar um cartão</label></div>
+        <div class="radio-option"><input type="radio" name="sendCard" value="no" id="sendCardNo"><label for="sendCardNo">Não, não quero cartão</label></div>
+      </div>
+      <div class="error-text" id="errorSendCard"></div>
+
+      <div id="cardMessageSection" class="hidden">
+        <div class="form-group">
+          <label for="cardMessage">Escreva o Texto do seu Cartão:</label>
+          <textarea id="cardMessage" class="form-control" rows="5" placeholder="Digite sua mensagem aqui..."></textarea>
+          <div class="error-text" id="errorCardMessage"></div>
+        </div>
+        <div class="radio-group">
+          <p>Você lembrou de assinar seu cartão na mensagem acima?</p>
+          <div class="radio-option">
+            <input type="radio" name="signedCard" value="yes" id="signedCardYes">
+            <label for="signedCardYes">Sei que a assinatura deve constar no final da mensagem.<br><br>Todas as mensagens para o cartão não podem ser corrigidas ou alteradas, por se tratar de algo particular. Então se atente à gramática.</label>
+          </div>
+        </div>
+        <div class="error-text" id="errorSignedCard"></div>
+      </div>
+
+      <div id="anonimoInfoSection" class="alert alert-info hidden">
+        <h3><i class="fas fa-user-secret"></i> Pedido Anônimo</h3>
+        <p>Este pedido foi marcado como <strong>ANÔNIMO</strong> pelo vendedor.<br>Se estiver enviando cartão, <strong>NÃO ASSINE</strong> com seu nome.</p>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button type="button" class="btn btn-secondary" id="prevPage4"><i class="fas fa-arrow-left"></i> Anterior</button>
+      <button type="button" class="btn btn-primary" id="nextPage4">Próxima <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- PÁGINA 5 -->
+  <div id="page5" class="form-page">
+    <div class="section">
+      <h2 class="section-title"><i class="fas fa-credit-card"></i> Forma de Pagamento</h2>
+      <div class="compact-info">
+        <p>Pagamentos via PIX têm processamento imediato e <strong>2% de desconto</strong> nos produtos! Para <strong>Retirada na Loja</strong>, você também pode optar por <strong>Dinheiro (5% OFF)</strong> com sinal de 30% no PIX.</p>
+      </div>
+      <div class="radio-group">
+        <p>Como gostaria de finalizar o pagamento do seu pedido?</p>
+
+        <!-- PIX -->
+        <div class="radio-option">
+          <input type="radio" name="paymentMethod" value="pix" id="paymentPix">
+          <label for="paymentPix">
+            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+              <span>PIX direto para nosso CNPJ</span>
+              <span class="pix-discount-badge">2% OFF</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- DINHEIRO (APENAS RETIRADA NA LOJA) -->
+        <div class="radio-option hidden" id="paymentCashOptionWrapper">
+          <input type="radio" name="paymentMethod" value="cashPickup" id="paymentCashPickup">
+          <label for="paymentCashPickup">
+            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:6px;">
+              <span>Dinheiro na Retirada na Loja (30% Sinal PIX + 70% Dinheiro)</span>
+              <span class="pix-discount-badge" style="background:#198754;">5% OFF</span>
+            </div>
+          </label>
+        </div>
+
+        <div id="dinheiroDetalhesBox" class="dinheiro-box hidden">
+          <div style="font-size:13px;color:#155724;font-weight:700;margin-bottom:6px;">
+            <i class="fas fa-money-bill-wave"></i> Regra do Pagamento em Dinheiro (Exclusivo Retirada na Loja):
+          </div>
+          <p style="font-size:12.5px;color:#14532d;line-height:1.45;margin-bottom:8px;">
+            • Desconto de <strong>5%</strong> sobre os produtos.<br>
+            • <strong>Sinal obrigatório de 30% agora via PIX</strong> (somente PIX).<br>
+            • <strong>Restante (70%) pago somente em dinheiro em espécie</strong> na retirada na loja (PIX/cartão na retirada não mantêm o desconto).
+          </p>
+          <div id="dinheiroResumoValores" style="background:white;border-radius:6px;padding:10px;border:1px solid #c3e6cb;font-size:13px;margin-bottom:10px;"></div>
+          <div style="font-size:13px;font-weight:700;color:#333;">Precisa de troco para o pagamento em dinheiro na retirada?</div>
+          <div class="troco-radios">
+            <button type="button" id="btnTrocoNao" class="troco-btn active" onclick="definirPrecisaTroco(false)">Não preciso (valor exato)</button>
+            <button type="button" id="btnTrocoSim" class="troco-btn" onclick="definirPrecisaTroco(true)">Sim, preciso de troco</button>
+          </div>
+          <div id="trocoInputGroup" class="hidden" style="margin-top:6px;">
+            <label for="trocoValorInput" style="font-size:12.5px;font-weight:600;">Troco para quanto? (R$)</label>
+            <input type="number" step="0.01" min="0" id="trocoValorInput" class="form-control" placeholder="Ex: 200.00" oninput="atualizarValidacaoTroco()">
+            <div id="trocoFeedback" style="font-size:12px;margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <!-- CARTÃO PAGAR.ME -->
+        <div class="radio-option">
+          <input type="radio" name="paymentMethod" value="creditCard" id="paymentCreditCard">
+          <label for="paymentCreditCard">Link de Cartão de Crédito online (até 12x)</label>
+        </div>
+
+        <div id="creditCardExtraBox" class="extra-card-fields hidden">
+          <div style="font-size:13px;font-weight:700;color:var(--primary-dark);margin-bottom:10px;">
+            <i class="fas fa-shield-alt"></i> Dados para emissão do Link Seguro (Pagar.me):
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="customerDocument">CPF ou CNPJ do Pagador *</label>
+              <input type="text" id="customerDocument" class="form-control" placeholder="000.000.000-00" oninput="aplicarMascaraDoc(this)">
+              <div class="error-text" id="errorCustomerDocument"></div>
+            </div>
+            <div class="form-group">
+              <label for="customerEmail">E-mail do Pagador *</label>
+              <input type="email" id="customerEmail" class="form-control" placeholder="seu@email.com">
+              <div class="error-text" id="errorCustomerEmail"></div>
+            </div>
+          </div>
+          <div class="parcelas-box">
+            <div style="font-size:12.5px;font-weight:700;color:#333;"><i class="fas fa-calculator"></i> Simulação das Parcelas (1x sem juros · 2x a 12x com 2,39% a.m.):</div>
+            <div id="parcelasSimuladorLista" class="parcelas-grid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="error-text" id="errorPaymentMethod"></div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title"><i class="fas fa-search"></i> Como nos encontrou?</h2>
+      <div class="radio-group">
+        <p>Nos ajude a melhorar cada vez mais!</p>
+        <div class="radio-option"><input type="radio" name="foundUs" value="google" id="foundUsGoogle"><label for="foundUsGoogle">Google</label></div>
+        <div class="radio-option"><input type="radio" name="foundUs" value="instagram" id="foundUsInstagram"><label for="foundUsInstagram">Instagram</label></div>
+        <div class="radio-option"><input type="radio" name="foundUs" value="facebook" id="foundUsFacebook"><label for="foundUsFacebook">Facebook</label></div>
+        <div class="radio-option"><input type="radio" name="foundUs" value="indicacao" id="foundUsIndicacao"><label for="foundUsIndicacao">Indicação de amigo/familiar</label></div>
+        <div class="radio-option"><input type="radio" name="foundUs" value="cliente_antigo" id="foundUsClienteAntigo"><label for="foundUsClienteAntigo">Já sou cliente antigo</label></div>
+        <div class="radio-option"><input type="radio" name="foundUs" value="outro" id="foundUsOutro"><label for="foundUsOutro">Outro</label></div>
+      </div>
+      <div class="error-text" id="errorFoundUs"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn btn-secondary" id="prevPage5"><i class="fas fa-arrow-left"></i> Anterior</button>
+      <button type="button" class="btn btn-primary" id="nextPage5">Revisar e Enviar <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- PÁGINA 6 -->
+  <div id="page6" class="form-page">
+    <div class="section">
+      <h2 class="section-title"><i class="fas fa-clipboard-check"></i> Revise seu Pedido</h2>
+      <div id="reviewData"></div>
+      <div class="cupom-discreto">
+        <div style="font-size:12px;color:#666;margin-bottom:8px;">
+          <i class="fas fa-info-circle"></i> Cupons não são cumulativos com descontos de PIX (2%) ou Dinheiro (5%). Prevalecerá sempre o <strong>maior percentual de desconto</strong>.
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:1;margin-bottom:0;"><input type="text" id="cupomRevisao" class="form-control" placeholder="Código do Cupom"></div>
+          <div class="form-group" style="flex:0;margin-bottom:0;"><button type="button" class="btn-small" id="applyCupomRevisaoBtn">Aplicar</button></div>
+        </div>
+        <div id="cupomRevisaoMessage"></div>
+      </div>
+      <div id="cupomReviewSection" class="hidden">
+        <h3 class="section-title"><i class="fas fa-tag"></i> Cupom Aplicado</h3>
+        <div id="cupomReviewDetails"></div>
+      </div>
+      <div id="finalTotalSection" class="total-section hidden">
+        <h3 class="section-title"><i class="fas fa-receipt"></i> Resumo Financeiro</h3>
+        <div id="finalTotalDetails"></div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button type="button" class="btn btn-secondary" id="prevPage6"><i class="fas fa-arrow-left"></i> Anterior</button>
+      <button type="button" class="btn btn-primary" id="submitButton">Enviar Pedido <i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <!-- PÁGINA ENVIANDO -->
+  <div id="enviandoPage" class="form-page">
+    <div class="enviando-pedido-container">
+      <div class="enviando-icon"><i class="fas fa-paper-plane"></i></div>
+      <h1 class="enviando-titulo" id="enviandoTitulo">📤 Processando seu Pedido na Mundo Carol...</h1>
+      <p class="enviando-subtitulo" id="enviandoSubtitulo">⏳ Aguarde alguns segundos...</p>
+      <div class="contador-regressivo" id="contadorRegressivo">
+        <i class="fas fa-clock"></i> Processando: <span class="contador-numero" id="contadorNumero">15</span> segundos
+      </div>
+      <div class="status-mensagem" id="statusMensagem">
+        <i class="fas fa-sync-alt fa-spin"></i> <span id="statusTexto">Enviando dados...</span>
+      </div>
+      <div class="tentativa-info" id="tentativaInfo">Tentativa: <span id="tentativaNumero">1</span> de 2</div>
+    </div>
+  </div>
+
+  <!-- PÁGINA FALLBACK WHATSAPP -->
+  <div id="whatsappFallbackPage" class="form-page">
+    <div class="whatsapp-fallback-container">
+      <div class="whatsapp-fallback-icon"><i class="fab fa-whatsapp"></i></div>
+      <h1 class="whatsapp-fallback-titulo">⚠️ Não foi possível concluir automaticamente</h1>
+      <p style="color:#666;margin-bottom:15px;">Clique abaixo para enviar seu pedido diretamente pelo WhatsApp:</p>
+      <button class="whatsapp-fallback-btn" id="whatsappFallbackBtn"><i class="fab fa-whatsapp"></i> Enviar Pedido pelo WhatsApp</button>
+      <div class="info-card">
+        <h3><i class="fas fa-info-circle"></i> Pedido Nº: <strong id="pedidoNumeroFallback">-</strong></h3>
+        <p id="fallbackErroDetalhe" style="font-size:13px;color:#666;">Conexão temporariamente instável.</p>
+      </div>
+      <button class="btn btn-secondary" id="voltarEnvioBtn"><i class="fas fa-arrow-left"></i> Tentar Novamente</button>
+    </div>
+  </div>
+
+  <!-- PÁGINA FINAL: PIX (100% OU SINAL 30% DINHEIRO) -->
+  <div id="thankYouPagePix" class="form-page">
+    <div class="success-page">
+      <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+      <h1 class="success-title">PEDIDO REGISTRADO COM SUCESSO!</h1>
+      <div class="pedido-numero" id="pedidoNumeroPix"></div>
+      <p class="success-subtitle" id="pixSubtitle">Finalize seu pagamento via PIX abaixo:</p>
+
+      <div id="cashPickupBanner" class="alert alert-warning hidden" style="text-align:left;font-size:14px;"></div>
+
+      <div class="payment-details">
+        <h2 class="section-title"><i class="fas fa-qrcode"></i> <span id="pixBoxTitle">Pagamento via PIX</span></h2>
+        <div class="pix-key-container">
+          <div style="font-size:22px;font-weight:800;color:var(--primary);margin-bottom:6px;" id="pixValorDestaque">R$ 0,00</div>
+          <div class="pix-qr-wrapper" id="pixQrCodeContainer"></div>
+          <p style="font-size:13px;color:#555;margin-top:6px;">Escaneie o QR Code ou copie o código PIX abaixo:</p>
+          <div class="pix-copia-cola" id="pixCopiaColaTexto"></div>
+          <button type="button" class="btn btn-success" id="copyPixCopiaColaBtn" style="margin-bottom:10px;">
+            <i class="fas fa-copy"></i> Copiar PIX Copia e Cola
+          </button>
+          <div style="font-size:12px;color:#555;margin-top:8px;">Ou utilize nossa chave CNPJ:</div>
+          <div class="pix-key" id="pixKey">10648303000179</div>
+          <button type="button" class="btn btn-secondary" id="copyPixKeyBtn"><i class="fas fa-copy"></i> Copiar Chave CNPJ</button>
+          <div class="pix-info">Chave CNPJ - Mundo Carol - Banco C6</div>
+          <p class="copy-success" id="pixCopySuccess"></p>
+        </div>
+
+        <div id="paymentSummary" class="info-card">
+          <h3><i class="fas fa-file-invoice-dollar"></i> Resumo do Pedido</h3>
+          <div id="paymentDetails"></div>
+        </div>
+
+        <button class="whatsapp-discreto" id="whatsappPixBtn"><i class="fab fa-whatsapp"></i> Enviar Comprovante no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA FINAL: CARTÃO (LINK PAGAR.ME DIRETO) -->
+  <div id="thankYouPageCard" class="form-page">
+    <div class="success-page">
+      <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+      <h1 class="success-title">PEDIDO REGISTRADO COM SUCESSO!</h1>
+      <div class="pedido-numero" id="pedidoNumeroCard"></div>
+      <p class="success-subtitle">Seu link seguro de pagamento foi gerado! Clique abaixo para finalizar:</p>
+
+      <div class="payment-details">
+        <div class="payment-option-header" id="cardLinkArea">
+          <h3><i class="fas fa-credit-card"></i> Link Seguro Pagar.me (Cartão até 12x)</h3>
+          <p style="font-size:13px;color:#155724;margin-bottom:12px;">Clique no botão verde abaixo para abrir o pagamento com cartão:</p>
+          <button type="button" class="btn btn-success" id="openPagarmeLinkBtn" style="font-size:17px;padding:15px;margin-bottom:10px;">
+            <i class="fas fa-external-link-alt"></i> Abrir Link de Pagamento Agora
+          </button>
+          <div style="background:white;border:1px dashed #86efac;border-radius:8px;padding:8px;display:flex;gap:8px;align-items:center;">
+            <input type="text" id="pagarmeLinkText" readonly style="border:none;background:transparent;width:100%;font-size:12px;color:#333;outline:none;">
+            <button type="button" class="btn btn-primary btn-small" id="copyPagarmeLinkBtn"><i class="fas fa-copy"></i> Copiar</button>
+          </div>
+          <p class="copy-success" id="cardLinkCopySuccess"></p>
+        </div>
+
+        <div id="cardLinkFallbackArea" class="alert alert-warning hidden">
+          <p><strong>Atenção:</strong> O link automático não pôde ser gerado agora. Clique abaixo para solicitar ao atendente no WhatsApp:</p>
+          <button class="whatsapp-discreto" id="whatsappCardBtn"><i class="fab fa-whatsapp"></i> Solicitar Link de Cartão</button>
+        </div>
+
+        <div id="paymentSummaryCard" class="info-card">
+          <h3><i class="fas fa-file-invoice-dollar"></i> Resumo do Pedido</h3>
+          <div id="paymentDetailsCard"></div>
+        </div>
+
+        <button class="whatsapp-discreto" id="whatsappCardInfoBtn"><i class="fab fa-whatsapp"></i> Falar com Atendente no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURAÇÕES PRINCIPAIS (FÁCIL DE EDITAR)
+// ============================================================
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzV40avmzz-2ANG-dPxB_tDr4QsuwECQhRjB2Ddbxn-OAXwkjUFnnkAbLQNXKtwGz_e/exec';
+const CORRECT_PASSWORD = '562938';
+const PIX_KEY = '10648303000179';
+const WHATSAPP_NUMBER = '5531983238087';
+
+const PIX_DISCOUNT_PERCENTAGE = 2;       // 2% OFF no PIX integral
+const CASH_DISCOUNT_PERCENTAGE = 5;      // 5% OFF em Dinheiro (apenas Retirada na Loja)
+const CASH_SIGNAL_PERCENTAGE = 30;       // 30% de sinal obrigatório via PIX
+const TAXA_JUROS_CARTAO = 0.0239;        // 2,39% a.m. (2x a 12x)
+
+// Taxa padrão adicional para Feriados e Datas Especiais (R$ 19,90)
+const HOLIDAY_DEFAULT_FEE = 19.90;
+const HOLIDAY_FEE_DELIVERY_ONLY = true;  // true = cobra adicional apenas quando for Entrega (frete)
+
+// Feriados comuns (abrem com horário de Sábado/Segunda/Feriado + taxa adicional configurada acima)
+const HOLIDAYS = {
+  '2026-12-08': { descricao: 'Feriado (Imaculada Conceição)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-02-09': { descricao: 'Feriado (Carnaval)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-03-26': { descricao: 'Feriado (Sexta-feira Santa)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-04-21': { descricao: 'Feriado (Tiradentes)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-05-01': { descricao: 'Feriado (Dia do Trabalho)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-05-27': { descricao: 'Feriado (Corpus Christi)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-08-15': { descricao: 'Feriado (Assunção de N. Sra.)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-09-07': { descricao: 'Feriado (Independência)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-10-12': { descricao: 'Feriado (N. Sra. Aparecida)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-11-02': { descricao: 'Feriado (Finados)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-11-15': { descricao: 'Feriado (Proclamação da República)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-11-20': { descricao: 'Feriado (Consciência Negra)', fee: HOLIDAY_DEFAULT_FEE },
+  '2027-12-08': { descricao: 'Feriado (Imaculada Conceição)', fee: HOLIDAY_DEFAULT_FEE }
+};
+
+// Datas Especiais (4 modelos prontos — basta alterar data, horários ou taxa 'fee')
+const SPECIAL_DATES = {
+  '2026-12-25': {
+    descricao: 'Natal',
+    fee: HOLIDAY_DEFAULT_FEE,
+    horarios: [
+      { start: '09:00', end: '12:00', label: '09:00 às 12:00' }
+    ]
+  },
+  '2027-01-01': {
+    descricao: 'Ano Novo',
+    fee: HOLIDAY_DEFAULT_FEE,
+    horarios: [
+      { start: '09:00', end: '12:00', label: '09:00 às 12:00' }
+    ]
+  },
+  '2027-06-12': {
+    descricao: 'Dia dos Namorados',
+    fee: HOLIDAY_DEFAULT_FEE,
+    horarios: [
+      { start: '07:30', end: '11:30', label: '07:30 às 11:30' },
+      { start: '11:30', end: '15:30', label: '11:30 às 15:30' },
+      { start: '15:30', end: '19:00', label: '15:30 às 19:00' }
+    ]
+  },
+  '2027-12-25': {
+    descricao: 'Natal 2027',
+    fee: HOLIDAY_DEFAULT_FEE,
+    horarios: [
+      { start: '09:00', end: '12:00', label: '09:00 às 12:00' }
+    ]
+  }
+};
+
+// Grades de horários
+const ROUTE_TIMES = {
+  // Terça a Sexta (dias úteis comuns)
+  tuesdayToFriday: [
+    { start: '07:30', end: '10:30', label: '07:30 às 10:30' },
+    { start: '08:30', end: '11:00', label: '08:30 às 11:00' },
+    { start: '09:30', end: '12:00', label: '09:30 às 12:00' },
+    { start: '13:30', end: '15:30', label: '13:30 às 15:30' },
+    { start: '14:30', end: '16:30', label: '14:30 às 16:30' },
+    { start: '15:30', end: '17:30', label: '15:30 às 17:30' },
+    { start: '17:00', end: '19:00', label: '17:00 às 19:00' },
+    { start: '19:30', end: '21:30', label: '19:30 às 21:30 (adicional R$ 29,90 noturna - frete exclusivo)', nightFee: true, fee: 29.90, deliveryOnly: true, cutoffHour: 18, cutoffMinute: 0 }
+  ],
+  // Sábado, Segunda e Feriados comuns
+  mondaySaturdayHoliday: [
+    { start: '09:00', end: '10:30', label: '09:00 às 10:30' },
+    { start: '10:30', end: '12:30', label: '10:30 às 12:30' },
+    { start: '12:00', end: '14:00', label: '12:00 às 14:00' },
+    { start: '13:00', end: '15:00', label: '13:00 às 15:00' }
+  ],
+  // Domingo (apenas se liberado manualmente pelo vendedor)
+  sundayUnlocked: [
+    { start: '08:00', end: '10:00', label: '08:00 às 10:00 (taxa adicional R$ 29,90)', sundayFee: true, fee: 29.90 }
+  ]
+};
+
+const coupons = {
+  'ATIVAR1301': { type: 'percentage', value: 7, description: '7% de desconto nos produtos', minPurchase: 0, maxDiscount: 100, validUntil: '2026-12-31', limit: 1, unlimited: false },
+  'ATIVAR1302': { type: 'percentage', value: 7, description: '7% de desconto nos produtos', minPurchase: 0, maxDiscount: 100, validUntil: '2026-12-31', limit: 1, unlimited: false },
+  'PRIMEIRACOMPRAX045B': { type: 'percentage', value: 4, description: '4% de desconto nos produtos', minPurchase: 0, maxDiscount: 100, validUntil: '2027-12-31', limit: 1, unlimited: false },
+  'FRETEGRATIS': { type: 'free_shipping', value: 0, description: 'Frete grátis para Belo Horizonte', cities: ['Belo Horizonte'], validUntil: '2027-12-31', limit: 1, unlimited: false },
+  'DESCONTOFRETE20': { type: 'shipping_discount', value: 20, description: 'R$ 20,00 de desconto no frete', validUntil: '2027-12-31', limit: 1, unlimited: false }
+};
+
+const shippingRates = {
+  'Belo Horizonte': [{ min: 1, max: 120.00, cost: 17.90 }, { min: 120.01, max: 179.89, cost: 14.90 }, { min: 179.90, max: 99999, cost: 0.00 }],
+  'Betim': [{ min: 1, max: 120.00, cost: 69.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }],
+  'Contagem': [{ min: 1, max: 120.00, cost: 29.90 }, { min: 120.01, max: 179.89, cost: 24.90 }, { min: 179.90, max: 99999, cost: 19.90 }],
+  'Sabará': [{ min: 1, max: 120.00, cost: 39.90 }, { min: 120.01, max: 179.89, cost: 26.90 }, { min: 179.90, max: 99999, cost: 22.90 }],
+  'Ibirité': [{ min: 1, max: 120.00, cost: 59.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }],
+  'Ribeirão das Neves': [{ min: 1, max: 120.00, cost: 59.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }],
+  'Santa Luzia': [{ min: 1, max: 120.00, cost: 49.90 }, { min: 120.01, max: 179.89, cost: 44.90 }, { min: 179.90, max: 99999, cost: 39.90 }],
+  'Vespasiano': [{ min: 1, max: 120.00, cost: 49.90 }, { min: 120.01, max: 179.89, cost: 44.90 }, { min: 179.90, max: 99999, cost: 39.90 }],
+  'Lagoa Santa': [{ min: 1, max: 120.00, cost: 59.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }],
+  'Nova Lima': [{ min: 1, max: 120.00, cost: 59.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }]
+};
+
+// ============================================================
+// ESTADO DO SISTEMA
+// ============================================================
+let selectedDate = null, selectedTime = null, selectedTimeLabel = null;
+let currentMonth = new Date().getMonth(), currentYear = new Date().getFullYear();
+let vendorCalMonth = new Date().getMonth(), vendorCalYear = new Date().getFullYear();
+let vendorSelectedDateStr = null;
+
+// Bloqueios manuais do vendedor (vão apenas no link do cliente)
+let vendorBlockedDays = new Set();        // Set<'YYYY-MM-DD'>
+let vendorBlockedSlots = {};              // { 'YYYY-MM-DD': Set<'HH:MM'> }
+let vendorUnlockedSundays = new Set();    // Set<'YYYY-MM-DD'>
+
+let nightFeeAmount = 0;
+let holidayFeeAmount = 0;
+let holidayFeeLabel = '';
+let isOtherCity = false, calculatedShipping = 0, selectedCity = '', isSubmitting = false, currentDeliveryType = '';
+let isFromLink = false, lockedProducts = [], linkId = null, isPedidoAnonimo = false;
+let productRows = 1, vendedorNome = '';
+let appliedCoupon = null, appliedCouponCode = '';
+let orderNumber = '';
+let allowOtherCity = false, freteTipo = '', fretePrazo = '', freteValor = 0;
+let addCustomTax = false, taxaPersonalizadaDescricao = '', taxaPersonalizadaValor = 0;
+let prazoMinimo = 0;
+let freteGratis = false, descontoFreteValor = 0;
+let precisaTroco = false;
+
+let saveTimeout = null;
+const SAVE_DELAY = 1200;
+let contadorInterval = null, tempoRestante = 15, tentativaAtual = 1, maxTentativas = 2;
+let dadosParaEnvio = null;
+let generatedPaymentLink = '';
+let generatedPixCopiaCola = '';
+
+// ============================================================
+// UTILITÁRIOS
+// ============================================================
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function formatBRL(v) {
+  return parseFloat(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function showToast(message, type = 'warning') {
+  const toast = document.getElementById('toastNotification');
+  const toastMessage = document.getElementById('toastMessage');
+  if (!toast || !toastMessage) return;
+  toastMessage.textContent = message;
+  toast.className = 'toast-notification ' + type;
+  toast.classList.remove('hidden');
+  setTimeout(closeToast, 5000);
+}
+function closeToast() {
+  const toast = document.getElementById('toastNotification');
+  if (toast) toast.classList.add('hidden');
+}
+
+function contactWhatsApp() {
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá! Preciso de ajuda com um link de pedido.')}`, '_blank');
+}
+
+function copyToClipboard(text, msg = '✅ Copiado com sucesso!') {
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg, 'success')).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(msg, 'success'); }
+  catch (e) { showToast('Não foi possível copiar automaticamente.', 'warning'); }
+  document.body.removeChild(ta);
+}
+
+function formatDateForComparison(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseYMD(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function removeSpaces(value) { return String(value || '').replace(/\s+/g, ' ').trim(); }
+function sanitizeForLink(value) { return encodeURIComponent(removeSpaces(value)); }
+
+function aplicarMascaraDoc(input) {
+  let v = String(input.value || '').replace(/\D/g, '').slice(0, 14);
+  if (v.length <= 11) {
+    v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  } else {
+    v = v.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+  }
+  input.value = v;
+}
+
+// ============================================================
+// PIX COPIA E COLA AUTOMÁTICO (IGUAL SITE MC EMBALAGENS)
+// ============================================================
+function gerarPixCopiaCola(chave, nome, cidade, valor, descricao) {
+  function crc16(payload) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < payload.length; i++) {
+      crc ^= payload.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        crc &= 0xFFFF;
+      }
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+  }
+  function fmt(id, val) {
+    const s = String(val);
+    return id + String(s.length).padStart(2, '0') + s;
+  }
+  const chaveL = String(chave).trim();
+  const nomeL = String(nome || 'Mundo Carol').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 ]/g, '').substring(0, 25);
+  const cidadeL = String(cidade || 'Belo Horizonte').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 ]/g, '').substring(0, 15);
+  const valorF = (parseFloat(valor) || 0).toFixed(2);
+  const descL = String(descricao || 'Pedido').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '').substring(0, 20);
+
+  let payload = '000201';
+  const mi = '0014br.gov.bcb.pix' + fmt('01', chaveL);
+  payload += fmt('26', mi);
+  payload += '52040000' + '5303986';
+  if (parseFloat(valorF) > 0) payload += fmt('54', valorF);
+  payload += '5802BR';
+  payload += fmt('59', nomeL) + fmt('60', cidadeL);
+  if (descL) payload += fmt('62', fmt('05', descL));
+  payload += '6304' + crc16(payload + '6304');
+  return payload;
+}
+
+// ============================================================
+// REGRAS DE CALENDÁRIO E HORÁRIOS (UNIFICADA VENDEDOR + CLIENTE)
+// ============================================================
+function getDayScheduleInfo(date, deliveryTypeForCheck = 'delivery') {
+  const ds = formatDateForComparison(date);
+  const dow = date.getDay(); // 0=Dom, 1=Seg, 2..5=Ter..Sex, 6=Sab
+  const isSpecial = !!SPECIAL_DATES[ds];
+  const isHoliday = !isSpecial && !!HOLIDAYS[ds];
+  const isSunday = dow === 0;
+  const isSundayUnlocked = isSunday && vendorUnlockedSundays.has(ds);
+  const isVendorBlockedDay = vendorBlockedDays.has(ds);
+
+  let baseRoutes = [];
+  let typeLabel = 'Dia útil';
+  let holidayFee = 0;
+
+  if (isSpecial) {
+    baseRoutes = SPECIAL_DATES[ds].horarios || [];
+    typeLabel = SPECIAL_DATES[ds].descricao || 'Data Especial';
+    holidayFee = SPECIAL_DATES[ds].fee !== undefined ? Number(SPECIAL_DATES[ds].fee) : HOLIDAY_DEFAULT_FEE;
+  } else if (isSunday) {
+    if (isSundayUnlocked) {
+      baseRoutes = ROUTE_TIMES.sundayUnlocked;
+      typeLabel = 'Domingo (Liberado)';
+    } else {
+      baseRoutes = [];
+      typeLabel = 'Domingo (Sem entregas)';
+    }
+  } else if (isHoliday) {
+    baseRoutes = ROUTE_TIMES.mondaySaturdayHoliday;
+    typeLabel = HOLIDAYS[ds].descricao || 'Feriado';
+    holidayFee = HOLIDAYS[ds].fee !== undefined ? Number(HOLIDAYS[ds].fee) : HOLIDAY_DEFAULT_FEE;
+  } else if (dow === 1 || dow === 6) {
+    baseRoutes = ROUTE_TIMES.mondaySaturdayHoliday;
+    typeLabel = dow === 6 ? 'Sábado' : 'Segunda-feira';
+  } else {
+    baseRoutes = ROUTE_TIMES.tuesdayToFriday;
+    typeLabel = 'Terça a Sexta';
+  }
+
+  // Filtra horários exclusivos de entrega se for Retirada na Loja
+  const routesForDeliveryType = baseRoutes.filter(r => !(deliveryTypeForCheck === 'pickup' && r.deliveryOnly));
+
+  return {
+    dateStr: ds,
+    isSpecial,
+    isHoliday,
+    isSunday,
+    isSundayUnlocked,
+    isVendorBlockedDay,
+    typeLabel,
+    holidayFee,
+    allRoutes: baseRoutes,
+    routesForDeliveryType
+  };
+}
+
+function isRouteClosedByTimeNow(route, date) {
+  const now = new Date();
+  const isToday = date.getDate() === now.getDate() && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+  if (!isToday) return false;
+
+  const currentMins = now.getHours() * 60 + now.getMinutes();
+  if (route.cutoffHour !== undefined) {
+    const cutoffMins = route.cutoffHour * 60 + (route.cutoffMinute || 0);
+    return currentMins >= cutoffMins;
+  }
+  const [sh, sm] = route.start.split(':').map(Number);
+  const startMins = sh * 60 + sm;
+  return (startMins - currentMins) < 30;
+}
+
+function getBlockedSlotsSetForDate(ds) {
+  return vendorBlockedSlots[ds] instanceof Set ? vendorBlockedSlots[ds] : new Set();
+}
+
+function isDayCompletelyUnavailableForCustomer(date) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const minDate = new Date(today);
+  minDate.setDate(today.getDate() + (prazoMinimo || 0));
+  minDate.setHours(0, 0, 0, 0);
+
+  if (date < today || date < minDate) return { unavailable: true, reason: 'past_or_min' };
+
+  const dType = currentDeliveryType || 'delivery';
+  const info = getDayScheduleInfo(date, dType);
+
+  if (info.isSunday && !info.isSpecial && !info.isSundayUnlocked) {
+    return { unavailable: true, reason: 'sunday' };
+  }
+  if (info.isVendorBlockedDay) {
+    return { unavailable: true, reason: 'vendor_blocked' };
+  }
+
+  const blockedSet = getBlockedSlotsSetForDate(info.dateStr);
+  const availableNow = info.routesForDeliveryType.filter(r => {
+    if (isRouteClosedByTimeNow(r, date)) return false;
+    if (blockedSet.has(r.start)) return false;
+    return true;
+  });
+
+  if (availableNow.length === 0) {
+    return { unavailable: true, reason: 'no_slots' };
+  }
+  return { unavailable: false, reason: '' };
+}
+
+// ============================================================
+// CODIFICAÇÃO / DECODIFICAÇÃO DOS BLOQUEIOS NO LINK (&blk=...)
+// ============================================================
+function encodeVendorBlocks() {
+  const parts = [];
+  if (vendorBlockedDays.size > 0) {
+    parts.push('b:' + Array.from(vendorBlockedDays).sort().join(','));
+  }
+  if (vendorUnlockedSundays.size > 0) {
+    parts.push('u:' + Array.from(vendorUnlockedSundays).sort().join(','));
+  }
+  const slotEntries = [];
+  Object.keys(vendorBlockedSlots).sort().forEach(ds => {
+    const set = vendorBlockedSlots[ds];
+    if (set && set.size > 0 && !vendorBlockedDays.has(ds)) {
+      const timesCompact = Array.from(set).sort().map(t => t.replace(':', '')).join('.');
+      slotEntries.push(`${ds}=${timesCompact}`);
+    }
+  });
+  if (slotEntries.length > 0) {
+    parts.push('s:' + slotEntries.join(','));
+  }
+  return parts.join('|');
+}
+
+function decodeVendorBlocks(blkStr) {
+  vendorBlockedDays = new Set();
+  vendorUnlockedSundays = new Set();
+  vendorBlockedSlots = {};
+  if (!blkStr) return;
+  try {
+    const sections = String(blkStr).split('|');
+    sections.forEach(sec => {
+      if (sec.startsWith('b:')) {
+        sec.slice(2).split(',').filter(Boolean).forEach(d => vendorBlockedDays.add(d));
+      } else if (sec.startsWith('u:')) {
+        sec.slice(2).split(',').filter(Boolean).forEach(d => vendorUnlockedSundays.add(d));
+      } else if (sec.startsWith('s:')) {
+        sec.slice(2).split(',').filter(Boolean).forEach(entry => {
+          const [ds, times] = entry.split('=');
+          if (ds && times) {
+            const set = new Set();
+            times.split('.').filter(Boolean).forEach(t => {
+              if (t.length === 4) set.add(t.slice(0, 2) + ':' + t.slice(2, 4));
+              else set.add(t);
+            });
+            vendorBlockedSlots[ds] = set;
+          }
+        });
+      }
+    });
+  } catch (e) {
+    console.error('Erro ao decodificar bloqueios:', e);
+  }
+}
+
+// ============================================================
+// CALENDÁRIO DO VENDEDOR (PÁGINA 1)
+// ============================================================
+function renderVendorCalendar() {
+  const cal = document.getElementById('vendorCalendar');
+  const titleEl = document.getElementById('vendorCurrentMonthYear');
+  if (!cal || !titleEl) return;
+
+  cal.innerHTML = '';
+  const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  titleEl.textContent = `${monthNames[vendorCalMonth]} ${vendorCalYear}`;
+
+  const firstDay = new Date(vendorCalYear, vendorCalMonth, 1).getDay();
+  const daysInMonth = new Date(vendorCalYear, vendorCalMonth + 1, 0).getDate();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const weekdays = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  weekdays.forEach(w => {
+    const h = document.createElement('div');
+    h.className = 'calendar-day-header';
+    h.textContent = w;
+    cal.appendChild(h);
+  });
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'calendar-day disabled';
+    cal.appendChild(empty);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const d = new Date(vendorCalYear, vendorCalMonth, day);
+    const ds = formatDateForComparison(d);
+    const info = getDayScheduleInfo(d, 'delivery');
+    const blockedSlots = getBlockedSlotsSetForDate(ds);
+
+    const el = document.createElement('div');
+    el.className = 'calendar-day';
+    let tagText = '';
+
+    if (d < today) {
+      el.classList.add('disabled');
+    } else {
+      if (info.isVendorBlockedDay || (info.isSunday && !info.isSpecial && !info.isSundayUnlocked)) {
+        el.classList.add('no-delivery');
+        tagText = info.isVendorBlockedDay ? 'BLOQ' : 'DOM';
+      } else if (info.isSundayUnlocked) {
+        el.classList.add('unlocked-sunday');
+        tagText = 'LIBER';
+      } else if (blockedSlots.size > 0) {
+        el.classList.add('partial-blocked');
+        tagText = `${blockedSlots.size} LOT`;
+      } else if (info.isSpecial) {
+        el.classList.add('special-day');
+        tagText = 'ESP';
+      } else if (info.isHoliday) {
+        el.classList.add('holiday-day');
+        tagText = 'FER';
+      }
+
+      if (vendorSelectedDateStr === ds) {
+        el.classList.add('selected');
+      }
+
+      el.addEventListener('click', () => openVendorDayEditor(ds));
+    }
+
+    el.innerHTML = `<span>${day}</span>${tagText ? `<span class="calendar-day-tag">${tagText}</span>` : ''}`;
+    cal.appendChild(el);
+  }
+
+  updateVendorBlocksSummary();
+}
+
+function openVendorDayEditor(ds) {
+  vendorSelectedDateStr = ds;
+  renderVendorCalendar();
+
+  const d = parseYMD(ds);
+  const info = getDayScheduleInfo(d, 'delivery');
+  const editor = document.getElementById('vendorDayEditor');
+  const titleEl = document.getElementById('vendorSelectedDayTitle');
+  const actionsEl = document.getElementById('vendorDayActions');
+  const slotsEl = document.getElementById('vendorDaySlotsContainer');
+
+  const diasSemana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  titleEl.textContent = `${d.toLocaleDateString('pt-BR')} (${diasSemana[d.getDay()]} - ${info.typeLabel})`;
+
+  let actionsHtml = '';
+  if (info.isSunday && !info.isSpecial) {
+    if (info.isSundayUnlocked) {
+      actionsHtml = `<button type="button" class="btn btn-danger btn-small" onclick="toggleVendorUnlockSunday('${ds}')"><i class="fas fa-lock"></i> Voltar a Bloquear Domingo</button>`;
+    } else {
+      actionsHtml = `<button type="button" class="btn btn-success btn-small" onclick="toggleVendorUnlockSunday('${ds}')"><i class="fas fa-unlock"></i> Liberar este Domingo (08:00 às 10:00 + R$ 29,90)</button>`;
+    }
+  } else {
+    if (info.isVendorBlockedDay) {
+      actionsHtml = `<button type="button" class="btn btn-success btn-small" onclick="toggleVendorBlockDay('${ds}')"><i class="fas fa-unlock"></i> Desbloquear Dia Inteiro</button>`;
+    } else {
+      actionsHtml = `<button type="button" class="btn btn-danger btn-small" onclick="toggleVendorBlockDay('${ds}')"><i class="fas fa-ban"></i> Bloquear Dia Inteiro</button>`;
+    }
+  }
+  actionsEl.innerHTML = actionsHtml;
+
+  const blockedSet = getBlockedSlotsSetForDate(ds);
+  if (info.isVendorBlockedDay) {
+    slotsEl.innerHTML = '<div class="alert alert-danger" style="margin:0;">Este dia está <strong>100% bloqueado</strong> para este cliente.</div>';
+  } else if (info.isSunday && !info.isSpecial && !info.isSundayUnlocked) {
+    slotsEl.innerHTML = '<div class="alert alert-info" style="margin:0;">Domingo bloqueado por padrão. Clique em "Liberar este Domingo" acima se quiser abrir este dia neste link.</div>';
+  } else {
+    slotsEl.innerHTML = `<div style="font-size:12.5px;color:#555;margin-bottom:6px;">Clique em um horário para marcar como <strong>LOTADO</strong> (ou liberar):</div>` +
+      info.allRoutes.map(r => {
+        const isLotado = blockedSet.has(r.start);
+        return `<div class="vendor-slot-item ${isLotado ? 'blocked' : ''}" onclick="toggleVendorBlockSlot('${ds}', '${r.start}')">
+          <span>${escapeHtml(r.label)}</span>
+          <span class="vendor-slot-badge ${isLotado ? 'lotado' : 'open'}">${isLotado ? '🚫 LOTADO' : '✅ LIVRE'}</span>
+        </div>`;
+      }).join('');
+  }
+
+  editor.classList.remove('hidden');
+}
+
+function closeVendorDayEditor() {
+  vendorSelectedDateStr = null;
+  document.getElementById('vendorDayEditor').classList.add('hidden');
+  renderVendorCalendar();
+}
+
+function toggleVendorBlockDay(ds) {
+  if (vendorBlockedDays.has(ds)) {
+    vendorBlockedDays.delete(ds);
+  } else {
+    vendorBlockedDays.add(ds);
+    delete vendorBlockedSlots[ds];
+  }
+  saveFormData();
+  openVendorDayEditor(ds);
+}
+
+function toggleVendorUnlockSunday(ds) {
+  if (vendorUnlockedSundays.has(ds)) {
+    vendorUnlockedSundays.delete(ds);
+    vendorBlockedDays.delete(ds);
+    delete vendorBlockedSlots[ds];
+  } else {
+    vendorUnlockedSundays.add(ds);
+    vendorBlockedDays.delete(ds);
+  }
+  saveFormData();
+  openVendorDayEditor(ds);
+}
+
+function toggleVendorBlockSlot(ds, startTime) {
+  if (!vendorBlockedSlots[ds]) vendorBlockedSlots[ds] = new Set();
+  const set = vendorBlockedSlots[ds];
+  if (set.has(startTime)) set.delete(startTime);
+  else set.add(startTime);
+
+  // Se bloqueou todos os horários do dia, marca o dia todo como bloqueado
+  const info = getDayScheduleInfo(parseYMD(ds), 'delivery');
+  if (info.allRoutes.length > 0 && set.size >= info.allRoutes.length) {
+    vendorBlockedDays.add(ds);
+    delete vendorBlockedSlots[ds];
+  }
+  saveFormData();
+  openVendorDayEditor(ds);
+}
+
+function clearVendorCalendarBlocks() {
+  vendorBlockedDays = new Set();
+  vendorBlockedSlots = {};
+  vendorUnlockedSundays = new Set();
+  vendorSelectedDateStr = null;
+  document.getElementById('vendorDayEditor').classList.add('hidden');
+  saveFormData();
+  renderVendorCalendar();
+  showToast('Bloqueios do calendário limpos!', 'info');
+}
+
+function updateVendorBlocksSummary() {
+  const el = document.getElementById('vendorBlocksSummaryText');
+  if (!el) return;
+  const diasBloq = vendorBlockedDays.size;
+  let horariosBloq = 0;
+  Object.values(vendorBlockedSlots).forEach(s => { if (s) horariosBloq += s.size; });
+  const domLib = vendorUnlockedSundays.size;
+
+  const partes = [];
+  if (diasBloq > 0) partes.push(`<strong>${diasBloq}</strong> dia(s) bloqueado(s)`);
+  if (horariosBloq > 0) partes.push(`<strong>${horariosBloq}</strong> horário(s) lotado(s)`);
+  if (domLib > 0) partes.push(`<strong>${domLib}</strong> domingo(s) liberado(s)`);
+
+  el.innerHTML = partes.length > 0 ? partes.join(' · ') : 'Nenhum bloqueio personalizado definido.';
+}
+
+// ============================================================
+// CÁLCULO DE DESCONTOS (CUPOM X PIX/DINHEIRO: MAIOR PREVALECE!)
+// ============================================================
+function getDiscountBreakdown() {
+  const { total } = getAllProducts();
+  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || '';
+
+  // 1) Desconto do método de pagamento
+  let paymentPct = 0;
+  let paymentLabel = '';
+  if (paymentMethod === 'pix') {
+    paymentPct = PIX_DISCOUNT_PERCENTAGE;
+    paymentLabel = `Desconto PIX (${PIX_DISCOUNT_PERCENTAGE}%)`;
+  } else if (paymentMethod === 'cashPickup' && currentDeliveryType === 'pickup') {
+    paymentPct = CASH_DISCOUNT_PERCENTAGE;
+    paymentLabel = `Desconto Dinheiro (${CASH_DISCOUNT_PERCENTAGE}%)`;
+  }
+  const paymentValue = Number((total * (paymentPct / 100)).toFixed(2));
+
+  // 2) Desconto do cupom sobre produtos
+  let couponProdValue = 0;
+  let couponFreeShipping = false;
+  let couponShippingDiscount = 0;
+
+  if (appliedCoupon) {
+    if (appliedCoupon.type === 'percentage') {
+      couponProdValue = total * (appliedCoupon.value / 100);
+      if (appliedCoupon.maxDiscount && couponProdValue > appliedCoupon.maxDiscount) {
+        couponProdValue = appliedCoupon.maxDiscount;
+      }
+      couponProdValue = Number(couponProdValue.toFixed(2));
+    } else if (appliedCoupon.type === 'fixed') {
+      couponProdValue = Number(Math.min(total, appliedCoupon.value).toFixed(2));
+    } else if (appliedCoupon.type === 'free_shipping') {
+      couponFreeShipping = true;
+    } else if (appliedCoupon.type === 'shipping_discount') {
+      couponShippingDiscount = appliedCoupon.value;
+    }
+  }
+
+  // 3) Maior desconto sobre produtos prevalece (nunca acumula!)
+  let activeProductDiscount = 0;
+  let activeDiscountSource = 'none'; // 'payment' | 'coupon' | 'none'
+  let activeDiscountLabel = '';
+  let comparisonNote = '';
+
+  if (paymentValue > 0 && couponProdValue > 0) {
+    if (couponProdValue > paymentValue) {
+      activeProductDiscount = couponProdValue;
+      activeDiscountSource = 'coupon';
+      activeDiscountLabel = `Cupom ${appliedCouponCode} (${appliedCoupon.value}%)`;
+      comparisonNote = `Prevaleceu o Cupom ${appliedCouponCode} (maior que ${paymentLabel})`;
+    } else {
+      activeProductDiscount = paymentValue;
+      activeDiscountSource = 'payment';
+      activeDiscountLabel = paymentLabel;
+      comparisonNote = `Prevaleceu o ${paymentLabel} (maior ou igual ao cupom ${appliedCouponCode})`;
+    }
+  } else if (couponProdValue > 0) {
+    activeProductDiscount = couponProdValue;
+    activeDiscountSource = 'coupon';
+    activeDiscountLabel = `Cupom ${appliedCouponCode}`;
+  } else if (paymentValue > 0) {
+    activeProductDiscount = paymentValue;
+    activeDiscountSource = 'payment';
+    activeDiscountLabel = paymentLabel;
+  }
+
+  return {
+    productsTotal: total,
+    paymentMethod,
+    paymentPct,
+    paymentValue,
+    couponProdValue,
+    couponFreeShipping,
+    couponShippingDiscount,
+    activeProductDiscount,
+    activeDiscountSource,
+    activeDiscountLabel,
+    comparisonNote
+  };
+}
+
+function getEffectiveShippingCost() {
+  if (currentDeliveryType !== 'delivery') return 0;
+  if (isOtherCity) return freteValor || 0;
+  let ship = calculatedShipping || 0;
+  if (freteGratis) return 0;
+  if (descontoFreteValor > 0) ship = Math.max(0, ship - descontoFreteValor);
+  const disc = getDiscountBreakdown();
+  if (disc.couponFreeShipping) return 0;
+  if (disc.couponShippingDiscount > 0) ship = Math.max(0, ship - disc.couponShippingDiscount);
+  return ship;
+}
+
+function getEffectiveHolidayFee() {
+  if (HOLIDAY_FEE_DELIVERY_ONLY && currentDeliveryType !== 'delivery') return 0;
+  return holidayFeeAmount || 0;
+}
+
+function getProductTotalForSpreadsheet() {
+  const d = getDiscountBreakdown();
+  return Math.max(0, Number((d.productsTotal - d.activeProductDiscount).toFixed(2)));
+}
+
+function getShippingAndFeesForSpreadsheet() {
+  const ship = getEffectiveShippingCost();
+  const hFee = getEffectiveHolidayFee();
+  const nFee = nightFeeAmount || 0;
+  const cTax = addCustomTax ? (taxaPersonalizadaValor || 0) : 0;
+  return Number((ship + hFee + nFee + cTax).toFixed(2));
+}
+
+function getTotalWithShipping() {
+  return Number((getProductTotalForSpreadsheet() + getShippingAndFeesForSpreadsheet()).toFixed(2));
+}
+
+function getCashBreakdown() {
+  const finalTotal = getTotalWithShipping();
+  const sinalPix = Number((finalTotal * (CASH_SIGNAL_PERCENTAGE / 100)).toFixed(2));
+  const restanteDinheiro = Number((finalTotal - sinalPix).toFixed(2));
+  return { finalTotal, sinalPix, restanteDinheiro };
+}
+
+// ============================================================
+// INICIALIZAÇÃO & CARREGAMENTO DO LINK (INCLUI REABRIR PEDIDO!)
+// ============================================================
+function checkIfFromLink() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const productsData = urlParams.get('p');
+  linkId = urlParams.get('id');
+  const vendedorData = urlParams.get('v');
+  const anonimoData = urlParams.get('a');
+  const otherCityData = urlParams.get('oc');
+  const freteData = urlParams.get('f');
+  const taxaData = urlParams.get('t');
+  const prazoData = urlParams.get('pm');
+  const freteGratisData = urlParams.get('fg');
+  const descontoFreteData = urlParams.get('df');
+  const blkData = urlParams.get('blk');
+
+  if (linkId) {
+    const confirmedOrder = localStorage.getItem(`pedido_confirmado_${linkId}`);
+    if (confirmedOrder) {
+      try {
+        mostrarPedidoConfirmadoPersistente(JSON.parse(confirmedOrder));
+        return;
+      } catch (e) {}
+    }
+  }
+
+  if (productsData && linkId) {
+    isFromLink = true;
+    try {
+      lockedProducts = decodeProductsFromLink(productsData);
+      if (vendedorData) vendedorNome = decodeURIComponent(vendedorData);
+      if (anonimoData === '1') isPedidoAnonimo = true;
+      if (prazoData) prazoMinimo = parseInt(prazoData, 10) || 0;
+      if (freteGratisData === '1') freteGratis = true;
+      if (descontoFreteData) descontoFreteValor = parseFloat(descontoFreteData) || 0;
+      if (blkData) decodeVendorBlocks(blkData);
+
+      if (otherCityData === '1') {
+        allowOtherCity = true;
+        if (freteData) {
+          const freteDecoded = decodeFreteData(freteData);
+          freteTipo = freteDecoded.tipo;
+          fretePrazo = freteDecoded.prazo;
+          freteValor = freteDecoded.valor;
+        }
+      }
+      if (taxaData) {
+        const taxaDecoded = decodeTaxaData(taxaData);
+        if (taxaDecoded.descricao && taxaDecoded.valor > 0) {
+          addCustomTax = true;
+          taxaPersonalizadaDescricao = taxaDecoded.descricao;
+          taxaPersonalizadaValor = taxaDecoded.valor;
+        }
+      }
+      setupFromLink();
+    } catch (error) {
+      console.error('Erro ao decodificar link:', error);
+      showExpiredMessage();
+    }
+  } else {
+    loadVendedorData();
+  }
+}
+
+function decodeFreteData(encodedData) {
+  try {
+    const d = JSON.parse(decodeURIComponent(encodedData));
+    return { tipo: d.t || '', prazo: d.p || '', valor: parseFloat(d.v) || 0 };
+  } catch (e) { return { tipo: '', prazo: '', valor: 0 }; }
+}
+function decodeTaxaData(encodedData) {
+  try {
+    const d = JSON.parse(decodeURIComponent(encodedData));
+    return { descricao: d.d || '', valor: parseFloat(d.v) || 0 };
+  } catch (e) { return { descricao: '', valor: 0 }; }
+}
+function encodeFreteData() {
+  return encodeURIComponent(JSON.stringify({ t: freteTipo, p: fretePrazo, v: freteValor }));
+}
+function encodeTaxaData() {
+  return encodeURIComponent(JSON.stringify({ d: taxaPersonalizadaDescricao, v: taxaPersonalizadaValor }));
+}
+function decodeProductsFromLink(encodedData) {
+  const products = [];
+  encodedData.split('-').forEach(part => {
+    const [qStr, code, encName, pStr] = part.split('|');
+    const quantity = parseInt(qStr, 10);
+    const name = decodeURIComponent(encName || '');
+    const price = parseFloat(pStr);
+    if (quantity && name && !isNaN(price)) {
+      products.push({ quantity, code: decodeURIComponent(code || ''), name, price, total: quantity * price });
+    }
+  });
+  return products;
+}
+function encodeProductsForLink(products) {
+  return products.map(p => `${p.quantity}|${sanitizeForLink(p.code || '')}|${sanitizeForLink(p.name)}|${p.price.toFixed(2)}`).join('-');
+}
+
+function showExpiredMessage() {
+  document.getElementById('expiredMessage').classList.remove('hidden');
+  document.querySelectorAll('.form-page').forEach(p => { p.style.display = 'none'; p.classList.remove('active'); });
+  document.getElementById('mainHeader').style.display = 'none';
+  document.getElementById('productsSummary').style.display = 'none';
+  document.getElementById('progressIndicator').style.display = 'none';
+}
+
+function setupFromLink() {
+  document.getElementById('productSection').style.display = 'none';
+  document.getElementById('linkGeneratorSection').style.display = 'none';
+  document.getElementById('clearAllSection').style.display = 'none';
+  document.getElementById('freteConfigSection').style.display = 'none';
+  document.getElementById('taxaPersonalizadaSection').style.display = 'none';
+  document.getElementById('prazoMinimoSection').style.display = 'none';
+
+  if (vendedorNome) {
+    updateVendedorDisplayLink();
+    document.getElementById('vendedorSectionNormal').classList.add('hidden');
+    document.getElementById('vendedorSectionLink').classList.remove('hidden');
+  } else {
+    document.getElementById('vendedorSectionNormal').classList.add('hidden');
+    document.getElementById('vendedorSectionLink').classList.add('hidden');
+  }
+
+  updateAnonimoDisplay();
+  updateProductsSummary();
+
+  const otherCityOption = document.getElementById('otherCityOption');
+  if (otherCityOption && !allowOtherCity) otherCityOption.style.display = 'none';
+
+  setupLinkAutoSave();
+}
+
+// ============================================================
+// PERSISTÊNCIA DO RASCUNHO E DO PEDIDO CONFIRMADO
+// ============================================================
+function saveLinkFormData() {
+  if (!isFromLink || !linkId) return;
+  try {
+    const formData = {
+      linkId,
+      buyerName: document.getElementById('buyerName')?.value || '',
+      buyerPhone: document.getElementById('buyerPhone')?.value || '',
+      giftedName: document.getElementById('giftedName')?.value || '',
+      giftedPhone: document.getElementById('giftedPhone')?.value || '',
+      deliveryType: document.querySelector('input[name="deliveryType"]:checked')?.value || '',
+      deliveryCity: document.getElementById('deliveryCity')?.value || '',
+      street: document.getElementById('street')?.value || '',
+      number: document.getElementById('number')?.value || '',
+      complement: document.getElementById('complement')?.value || '',
+      neighborhood: document.getElementById('neighborhood')?.value || '',
+      referencePoint: document.getElementById('referencePoint')?.value || '',
+      otherCityName: document.getElementById('otherCityName')?.value || '',
+      cep: document.getElementById('cep')?.value || '',
+      selectedDate: selectedDate ? formatDateForComparison(selectedDate) : null,
+      selectedTime: selectedTime || '',
+      selectedTimeLabel: selectedTimeLabel || '',
+      nightFeeAmount: nightFeeAmount || 0,
+      holidayFeeAmount: holidayFeeAmount || 0,
+      holidayFeeLabel: holidayFeeLabel || '',
+      sendCard: document.querySelector('input[name="sendCard"]:checked')?.value || '',
+      cardMessage: document.getElementById('cardMessage')?.value || '',
+      signedCard: document.querySelector('input[name="signedCard"]:checked')?.value || '',
+      paymentMethod: document.querySelector('input[name="paymentMethod"]:checked')?.value || '',
+      customerDocument: document.getElementById('customerDocument')?.value || '',
+      customerEmail: document.getElementById('customerEmail')?.value || '',
+      foundUs: document.querySelector('input[name="foundUs"]:checked')?.value || '',
+      couponCode: appliedCouponCode || '',
+      currentPage: getCurrentPageNumber(),
+      timestamp: Date.now()
+    };
+    localStorage.setItem(`mundoCarol_link_${linkId}`, JSON.stringify(formData));
+  } catch (e) {}
+}
+
+function loadLinkFormData() {
+  if (!isFromLink || !linkId) return;
+  try {
+    const saved = localStorage.getItem(`mundoCarol_link_${linkId}`);
+    if (!saved) return;
+    const d = JSON.parse(saved);
+    if (d.linkId !== linkId) return;
+    if ((Date.now() - (d.timestamp || 0)) / (1000 * 60 * 60) > 48) {
+      localStorage.removeItem(`mundoCarol_link_${linkId}`);
+      return;
+    }
+
+    ['buyerName','buyerPhone','giftedName','giftedPhone','deliveryCity','street','number','complement','neighborhood','referencePoint','otherCityName','cep','cardMessage','customerDocument','customerEmail'].forEach(id => {
+      if (d[id] && document.getElementById(id)) document.getElementById(id).value = d[id];
+    });
+
+    ['deliveryType','sendCard','signedCard','paymentMethod','foundUs'].forEach(name => {
+      if (d[name]) {
+        const r = document.querySelector(`input[name="${name}"][value="${d[name]}"]`);
+        if (r) r.checked = true;
+      }
+    });
+
+    if (d.sendCard === 'yes') document.getElementById('cardMessageSection').classList.remove('hidden');
+    if (d.deliveryType) {
+      currentDeliveryType = d.deliveryType;
+      updatePaymentMethodVisibility();
+    }
+    if (d.deliveryCity) {
+      selectedCity = d.deliveryCity;
+      isOtherCity = d.deliveryCity === 'other';
+      updateCityDisplay();
+    }
+    if (d.selectedDate) {
+      const dt = parseYMD(d.selectedDate);
+      if (!isDayCompletelyUnavailableForCustomer(dt).unavailable) {
+        selectDate(dt);
+        if (d.selectedTime) {
+          const tr = document.querySelector(`input[name="deliveryTime"][value="${d.selectedTime}"]`);
+          if (tr && !tr.disabled) {
+            tr.checked = true;
+            tr.dispatchEvent(new Event('change'));
+          }
+        }
+      }
+    }
+    if (d.couponCode && coupons[d.couponCode]) {
+      appliedCoupon = coupons[d.couponCode];
+      appliedCouponCode = d.couponCode;
+    }
+    updatePaymentMethodExtras();
+    if (d.currentPage) navigateToPage(d.currentPage);
+    updateProductsSummary();
+  } catch (e) {}
+}
+
+function setupLinkAutoSave() {
+  const ids = ['buyerName','buyerPhone','giftedName','giftedPhone','deliveryCity','street','number','complement','neighborhood','referencePoint','otherCityName','cep','cardMessage','cupomRevisao','customerDocument','customerEmail'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => { clearTimeout(saveTimeout); saveTimeout = setTimeout(saveLinkFormData, SAVE_DELAY); });
+  });
+  ['deliveryType','sendCard','signedCard','paymentMethod','foundUs'].forEach(name => {
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+      r.addEventListener('change', () => { clearTimeout(saveTimeout); saveTimeout = setTimeout(saveLinkFormData, SAVE_DELAY); });
+    });
+  });
+  window.addEventListener('beforeunload', saveLinkFormData);
+  setTimeout(loadLinkFormData, 200);
+}
+
+function saveFormData() {
+  if (isFromLink) return;
+  try {
+    const products = [];
+    for (let i = 1; i <= productRows; i++) {
+      const q = document.getElementById(`productQuantity${i}`)?.value;
+      const c = document.getElementById(`productCode${i}`)?.value;
+      const n = document.getElementById(`productName${i}`)?.value;
+      const p = document.getElementById(`productPrice${i}`)?.value;
+      if (n || p || q) products.push({ quantity: q || '1', code: c || '', name: n || '', price: p || '' });
+    }
+    localStorage.setItem('mundoCarolFormData', JSON.stringify({
+      vendedorNome, pedidoAnonimo: isPedidoAnonimo, allowOtherCity, freteTipo, fretePrazo, freteValor,
+      addCustomTax, taxaPersonalizadaDescricao, taxaPersonalizadaValor, prazoMinimo, freteGratis, descontoFreteValor,
+      blk: encodeVendorBlocks(), products, productRows
+    }));
+  } catch (e) {}
+}
+
+function loadVendedorData() {
+  try {
+    const saved = localStorage.getItem('mundoCarolFormData');
+    if (!saved) return;
+    const d = JSON.parse(saved);
+    if (d.vendedorNome) {
+      vendedorNome = d.vendedorNome;
+      const inp = document.getElementById('vendedorNome');
+      if (inp) inp.value = vendedorNome;
+      updateVendedorDisplay();
+    }
+    if (d.pedidoAnonimo !== undefined) {
+      isPedidoAnonimo = d.pedidoAnonimo;
+      const cb = document.getElementById('pedidoAnonimo');
+      if (cb) cb.checked = isPedidoAnonimo;
+      updateAnonimoDisplay();
+    }
+    if (d.prazoMinimo !== undefined) {
+      prazoMinimo = d.prazoMinimo || 0;
+      const pm = document.getElementById('prazoMinimo');
+      if (pm) pm.value = prazoMinimo;
+    }
+    if (d.freteGratis !== undefined) freteGratis = d.freteGratis;
+    if (d.descontoFreteValor !== undefined) descontoFreteValor = d.descontoFreteValor || 0;
+    if (d.allowOtherCity !== undefined) {
+      allowOtherCity = d.allowOtherCity;
+      freteTipo = d.freteTipo || '';
+      fretePrazo = d.fretePrazo || '';
+      freteValor = d.freteValor || 0;
+      const rad = document.getElementById(allowOtherCity ? 'allowOtherCityYes' : 'allowOtherCityNo');
+      if (rad) rad.checked = true;
+      updateFreteConfigSection();
+    }
+    if (d.addCustomTax !== undefined) {
+      addCustomTax = d.addCustomTax;
+      taxaPersonalizadaDescricao = d.taxaPersonalizadaDescricao || '';
+      taxaPersonalizadaValor = d.taxaPersonalizadaValor || 0;
+      const rad = document.getElementById(addCustomTax ? 'addCustomTaxYes' : 'addCustomTaxNo');
+      if (rad) rad.checked = true;
+      updateTaxaPersonalizadaSection();
+    }
+    if (d.blk) decodeVendorBlocks(d.blk);
+  } catch (e) {}
+}
+
+// ============================================================
+// PRODUTOS E RESUMO
+// ============================================================
+function getAllProducts() {
+  if (isFromLink && lockedProducts.length > 0) {
+    return { products: lockedProducts, total: lockedProducts.reduce((s, p) => s + (p.quantity * p.price), 0) };
+  }
+  const products = [];
+  let total = 0;
+  for (let i = 1; i <= productRows; i++) {
+    const q = parseInt(document.getElementById(`productQuantity${i}`)?.value, 10) || 0;
+    const c = document.getElementById(`productCode${i}`)?.value || '';
+    const n = document.getElementById(`productName${i}`)?.value || '';
+    const p = parseFloat(document.getElementById(`productPrice${i}`)?.value) || 0;
+    if (n && p > 0) {
+      products.push({ quantity: q, code: c, name: n, price: p, total: q * p });
+      total += q * p;
+    }
+  }
+  return { products, total };
+}
+
+function updateProductsSummary() {
+  const { products } = getAllProducts();
+  const listEl = document.getElementById('productsList');
+  if (!listEl) return;
+  if (products.length > 0) {
+    let html = '', totalGeral = 0;
+    products.forEach(p => {
+      const sub = p.quantity * p.price;
+      totalGeral += sub;
+      html += `<div class="product-summary-item"><span>${p.quantity}x ${p.code ? escapeHtml(p.code) + ' - ' : ''}${escapeHtml(p.name)}</span><span>${formatBRL(sub)}</span></div>`;
+    });
+    html += `<div class="product-summary-item" style="border-top:2px solid #28a745;margin-top:8px;padding-top:10px;font-weight:bold;"><span>TOTAL</span><span>${formatBRL(totalGeral)}</span></div>`;
+    listEl.innerHTML = html;
+  } else {
+    listEl.innerHTML = '<div class="product-summary-item">Nenhum produto selecionado</div>';
+  }
+  if (selectedCity && selectedCity !== 'other' && currentDeliveryType === 'delivery') calculateShipping();
+  updatePaymentMethodExtras();
+}
+
+function addProductRow() {
+  productRows++;
+  const container = document.getElementById('productsContainer');
+  const idx = productRows;
+  const row = document.createElement('div');
+  row.className = 'product-row';
+  row.id = `productRow${idx}`;
+  row.innerHTML = `
+    <button type="button" class="remove-btn"><i class="fas fa-times"></i></button>
+    <div class="form-row">
+      <div class="form-group" style="flex:0.5;"><label for="productQuantity${idx}">Qtde</label><input type="number" id="productQuantity${idx}" class="form-control product-quantity" min="1" value="1"></div>
+      <div class="form-group" style="flex:0.8;"><label for="productCode${idx}">Código</label><input type="text" id="productCode${idx}" class="form-control product-code" placeholder="Ex: 060"></div>
+      <div class="form-group" style="flex:2;"><label for="productName${idx}">Descrição</label><input type="text" id="productName${idx}" class="form-control product-name" placeholder="Descrição do produto" required><div class="error-text" id="errorProductName${idx}"></div></div>
+      <div class="form-group" style="flex:1;"><label for="productPrice${idx}">Preço (R$)</label><input type="number" id="productPrice${idx}" class="form-control product-price" min="0" step="0.01" placeholder="0,00" required><div class="error-text" id="errorProductPrice${idx}"></div></div>
+    </div>`;
+  container.appendChild(row);
+  updateRemoveButtons();
+  updateProductsSummary();
+
+  row.querySelector('.remove-btn').addEventListener('click', () => removeProductRow(`productRow${idx}`));
+  row.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', () => { updateProductsSummary(); clearTimeout(saveTimeout); saveTimeout = setTimeout(saveFormData, SAVE_DELAY); });
+    if (inp.classList.contains('product-name') || inp.classList.contains('product-code')) {
+      inp.addEventListener('blur', function() { this.value = removeSpaces(this.value); });
+    }
+  });
+}
+
+function removeProductRow(rowId) {
+  const row = document.getElementById(rowId);
+  if (row && document.querySelectorAll('.product-row').length > 1) {
+    row.remove();
+    updateRemoveButtons();
+    updateProductsSummary();
+    saveFormData();
+  }
+}
+
+function updateRemoveButtons() {
+  const rows = document.querySelectorAll('.product-row');
+  document.querySelectorAll('.remove-btn').forEach(btn => { btn.style.display = rows.length > 1 ? 'block' : 'none'; });
+}
+
+function clearAllData() {
+  if (confirm('Tem certeza que deseja limpar todos os dados?')) {
+    localStorage.removeItem('mundoCarolFormData');
+    location.reload();
+  }
+}
+
+function updateVendedorDisplay() {
+  const d = document.getElementById('vendedorNomeDisplay'), s = document.getElementById('vendedorSummary');
+  if (vendedorNome && vendedorNome.trim() !== '') { d.textContent = vendedorNome; s.classList.remove('hidden'); }
+  else { s.classList.add('hidden'); }
+}
+function updateVendedorDisplayLink() {
+  document.getElementById('vendedorNomeDisplayLink').textContent = vendedorNome || 'Não informado';
+}
+function updateAnonimoDisplay() {
+  ['anonimoTagDisplay', 'anonimoTagDisplayLink'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('hidden', !isPedidoAnonimo);
+  });
+  if (isFromLink) {
+    const sec = document.getElementById('anonimoInfoSection');
+    if (sec) sec.classList.toggle('hidden', !isPedidoAnonimo);
+  }
+}
+function updateFreteConfigSection() {
+  const sec = document.getElementById('freteConfigSection');
+  const det = document.getElementById('freteConfigDetails');
+  if (!sec) return;
+  sec.style.display = 'block';
+  if (det) det.classList.toggle('hidden', !allowOtherCity);
+  if (allowOtherCity) {
+    if (freteTipo) document.getElementById('freteTipo').value = freteTipo;
+    if (fretePrazo) document.getElementById('fretePrazo').value = fretePrazo;
+    if (freteValor > 0) document.getElementById('freteValor').value = freteValor;
+  }
+  document.getElementById('freteGratis').checked = freteGratis;
+  document.getElementById('descontoFreteValor').value = descontoFreteValor || '';
+}
+function updateTaxaPersonalizadaSection() {
+  const sec = document.getElementById('taxaPersonalizadaSection');
+  const det = document.getElementById('taxaPersonalizadaDetails');
+  if (!sec) return;
+  sec.style.display = 'block';
+  if (det) det.classList.toggle('hidden', !addCustomTax);
+  if (addCustomTax) {
+    if (taxaPersonalizadaDescricao) document.getElementById('taxaPersonalizadaDescricao').value = taxaPersonalizadaDescricao;
+    if (taxaPersonalizadaValor > 0) document.getElementById('taxaPersonalizadaValor').value = taxaPersonalizadaValor;
+  }
+}
+function updatePrazoMinimoSection() {
+  const sec = document.getElementById('prazoMinimoSection');
+  if (sec && !isFromLink) sec.style.display = 'block';
+}
+
+// ============================================================
+// CIDADE & FRETE
+// ============================================================
+function updateCityDisplay() {
+  const shippingInfo = document.getElementById('shippingInfo');
+  const otherCityNameField = document.getElementById('otherCityNameField');
+  const cepField = document.getElementById('cepField');
+  const otherCityScheduleWarning = document.getElementById('otherCityScheduleWarning');
+  const calendarContainer = document.getElementById('calendarContainer');
+  const timeOptions = document.getElementById('timeOptions');
+  const bloqueioOutraCidade = document.getElementById('bloqueioOutraCidade');
+  const addressSelectionArea = document.getElementById('addressSelectionArea');
+
+  if (isFromLink && !allowOtherCity && selectedCity === 'other') {
+    if (bloqueioOutraCidade) bloqueioOutraCidade.classList.remove('hidden');
+    if (addressSelectionArea) addressSelectionArea.style.display = 'none';
+    document.getElementById('nextPage2').disabled = true;
+    document.getElementById('nextPage2').classList.add('btn-disabled');
+    return;
+  } else {
+    if (bloqueioOutraCidade) bloqueioOutraCidade.classList.add('hidden');
+    if (addressSelectionArea) addressSelectionArea.style.display = 'block';
+    document.getElementById('nextPage2').disabled = false;
+    document.getElementById('nextPage2').classList.remove('btn-disabled');
+  }
+
+  if (isOtherCity) {
+    if (otherCityNameField) otherCityNameField.classList.remove('hidden');
+    if (cepField) cepField.classList.remove('hidden');
+    calculatedShipping = freteValor || 0;
+    document.getElementById('freteValue').textContent = formatBRL(calculatedShipping);
+    shippingInfo.classList.remove('hidden');
+    otherCityScheduleWarning.classList.remove('hidden');
+    calendarContainer.style.display = 'none';
+    timeOptions.style.display = 'none';
+    holidayFeeAmount = 0;
+    holidayFeeLabel = '';
+  } else {
+    if (otherCityNameField) otherCityNameField.classList.add('hidden');
+    if (cepField) cepField.classList.add('hidden');
+    if (selectedCity && currentDeliveryType === 'delivery') {
+      shippingInfo.classList.remove('hidden');
+      calculateShipping();
+    } else {
+      shippingInfo.classList.add('hidden');
+    }
+    otherCityScheduleWarning.classList.add('hidden');
+    calendarContainer.style.display = 'block';
+    timeOptions.style.display = 'block';
+  }
+
+  const otherCityFreteInfo = document.getElementById('otherCityFreteInfo');
+  const vendedorFreteConfigInfo = document.getElementById('vendedorFreteConfigInfo');
+  if (allowOtherCity && freteTipo && fretePrazo && freteValor > 0) {
+    otherCityFreteInfo.classList.remove('hidden');
+    document.getElementById('otherCityFreteDetails').textContent = `${freteTipo} | ${fretePrazo} | ${formatBRL(freteValor)}`;
+    vendedorFreteConfigInfo.classList.remove('hidden');
+    document.getElementById('displayFreteTipo').textContent = freteTipo;
+    document.getElementById('displayFretePrazo').textContent = fretePrazo;
+    document.getElementById('displayFreteValor').textContent = formatBRL(freteValor);
+  } else {
+    otherCityFreteInfo.classList.add('hidden');
+    vendedorFreteConfigInfo.classList.add('hidden');
+  }
+}
+
+function calculateShipping() {
+  const { total } = getAllProducts();
+  const cityRates = shippingRates[selectedCity];
+  const freteValue = document.getElementById('freteValue');
+  if (!freteValue) return;
+  calculatedShipping = 0;
+  if (cityRates && total > 0) {
+    for (const rate of cityRates) {
+      if (total >= rate.min && total <= rate.max) { calculatedShipping = rate.cost; break; }
+    }
+  }
+  const effective = getEffectiveShippingCost();
+  if (effective !== calculatedShipping) {
+    freteValue.textContent = `${formatBRL(calculatedShipping)} → ${formatBRL(effective)}`;
+  } else {
+    freteValue.textContent = formatBRL(calculatedShipping);
+  }
+}
+
+// ============================================================
+// GERAR LINK PARA CLIENTE
+// ============================================================
+function generateClientLink() {
+  const { products } = getAllProducts();
+  if (!vendedorNome || !vendedorNome.trim()) {
+    showToast('Preencha o nome do vendedor antes de gerar o link', 'warning');
+    document.getElementById('vendedorNome').focus();
+    return;
+  }
+  if (products.length === 0) {
+    showToast('Adicione pelo menos um produto antes de gerar o link', 'warning');
+    return;
+  }
+  if (allowOtherCity && (!freteTipo.trim() || !fretePrazo.trim() || freteValor <= 0)) {
+    showToast('Preencha tipo, prazo e valor do frete para outras cidades', 'warning');
+    return;
+  }
+  if (addCustomTax && (!taxaPersonalizadaDescricao.trim() || taxaPersonalizadaValor <= 0)) {
+    showToast('Preencha descrição e valor da taxa personalizada', 'warning');
+    return;
+  }
+
+  prazoMinimo = Math.max(0, parseInt(document.getElementById('prazoMinimo')?.value || '0', 10) || 0);
+  freteGratis = document.getElementById('freteGratis')?.checked || false;
+  descontoFreteValor = parseFloat(document.getElementById('descontoFreteValor')?.value || '0') || 0;
+
+  linkId = Date.now().toString();
+  const baseUrl = window.location.origin + window.location.pathname;
+  let clientLink = `${baseUrl}?p=${encodeProductsForLink(products)}&id=${linkId}&v=${sanitizeForLink(vendedorNome)}&a=${isPedidoAnonimo ? '1' : '0'}&oc=${allowOtherCity ? '1' : '0'}&pm=${prazoMinimo}&fg=${freteGratis ? '1' : '0'}&df=${descontoFreteValor}`;
+  if (allowOtherCity) clientLink += `&f=${encodeFreteData()}`;
+  if (addCustomTax) clientLink += `&t=${encodeTaxaData()}`;
+
+  const blk = encodeVendorBlocks();
+  if (blk) clientLink += `&blk=${encodeURIComponent(blk)}`;
+
+  document.getElementById('generatedLink').textContent = clientLink;
+  document.getElementById('generatedLinkContainer').classList.remove('hidden');
+  copyToClipboard(clientLink, '✅ Link gerado e copiado!');
+  const cs = document.getElementById('copySuccess');
+  cs.textContent = '✅ Link copiado automaticamente!';
+  cs.classList.add('show');
+  setTimeout(() => cs.classList.remove('show'), 5000);
+}
+
+// ============================================================
+// CALENDÁRIO DO CLIENTE (PÁGINA 3)
+// ============================================================
+function renderCalendar(month, year) {
+  const calendar = document.getElementById('calendar');
+  const monthYearDisplay = document.getElementById('currentMonthYear');
+  if (!calendar || !monthYearDisplay) return;
+
+  calendar.innerHTML = '';
+  const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  monthYearDisplay.textContent = `${monthNames[month]} ${year}`;
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(w => {
+    const h = document.createElement('div');
+    h.className = 'calendar-day-header';
+    h.textContent = w;
+    calendar.appendChild(h);
+  });
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'calendar-day disabled';
+    calendar.appendChild(empty);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const currentDate = new Date(year, month, day);
+    const info = getDayScheduleInfo(currentDate, currentDeliveryType || 'delivery');
+    const check = isDayCompletelyUnavailableForCustomer(currentDate);
+
+    const dayEl = document.createElement('div');
+    dayEl.className = 'calendar-day';
+    dayEl.textContent = day;
+
+    if (check.unavailable) {
+      if (check.reason === 'vendor_blocked' || check.reason === 'sunday') {
+        dayEl.classList.add('no-delivery', 'disabled');
+      } else {
+        dayEl.classList.add('disabled');
+      }
+      if (check.reason === 'past_or_min' && prazoMinimo > 0) {
+        dayEl.title = `Prazo mínimo: ${prazoMinimo} dia(s)`;
+      }
+    } else {
+      if (info.isSpecial) dayEl.classList.add('special-day');
+      else if (info.isHoliday) dayEl.classList.add('holiday-day');
+      dayEl.addEventListener('click', () => selectDate(currentDate));
+    }
+
+    if (selectedDate && selectedDate.getDate() === day && selectedDate.getMonth() === month && selectedDate.getFullYear() === year) {
+      dayEl.classList.add('selected');
+    }
+
+    calendar.appendChild(dayEl);
+  }
+
+  const prazoAlert = document.getElementById('prazoMinimoCalendarAlert');
+  if (prazoAlert) {
+    if (prazoMinimo > 0) {
+      prazoAlert.innerHTML = `<i class="fas fa-info-circle"></i> <strong>Prazo mínimo:</strong> ${prazoMinimo} dia(s) para este pedido.`;
+      prazoAlert.classList.remove('hidden');
+    } else {
+      prazoAlert.classList.add('hidden');
+    }
+  }
+}
+
+function selectDate(date) {
+  const check = isDayCompletelyUnavailableForCustomer(date);
+  if (check.unavailable) {
+    document.getElementById('noDeliveryMessage').classList.remove('hidden');
+    document.getElementById('timeOptions').classList.add('hidden');
+    return;
+  }
+
+  selectedDate = date;
+  selectedTime = null;
+  selectedTimeLabel = null;
+  nightFeeAmount = 0;
+
+  const info = getDayScheduleInfo(date, currentDeliveryType || 'delivery');
+  holidayFeeAmount = info.holidayFee || 0;
+  holidayFeeLabel = holidayFeeAmount > 0 ? `Entrega em ${info.typeLabel}` : '';
+
+  document.getElementById('noDeliveryMessage').classList.add('hidden');
+  renderCalendar(currentMonth, currentYear);
+
+  const optionsContainer = document.getElementById('deliveryOptionsContainer');
+  optionsContainer.innerHTML = '';
+
+  if (info.isSpecial || info.isHoliday) {
+    const feeMsg = (getEffectiveHolidayFee() > 0)
+      ? `<br><strong>Taxa adicional de entrega em ${escapeHtml(info.typeLabel)}:</strong> ${formatBRL(getEffectiveHolidayFee())}`
+      : '';
+    const hdr = document.createElement('div');
+    hdr.className = 'alert alert-info';
+    hdr.innerHTML = `<strong>${escapeHtml(info.typeLabel)}:</strong> Horários diferenciados para esta data.${feeMsg}`;
+    optionsContainer.appendChild(hdr);
+  }
+
+  const blockedSet = getBlockedSlotsSetForDate(info.dateStr);
+  const visibleRoutes = info.routesForDeliveryType.filter(r => !isRouteClosedByTimeNow(r, date));
+
+  if (visibleRoutes.length === 0) {
+    const noMsg = document.createElement('div');
+    noMsg.className = 'alert alert-warning';
+    noMsg.textContent = 'Não há mais horários disponíveis para esta data. Selecione outro dia.';
+    optionsContainer.appendChild(noMsg);
+  } else {
+    visibleRoutes.forEach((route, idx) => {
+      const isLotado = blockedSet.has(route.start);
+      const routeId = `time_${idx}`;
+      const el = document.createElement('div');
+      el.className = 'time-option' + (isLotado ? ' disabled' : '');
+
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'deliveryTime';
+      input.id = routeId;
+      input.value = `${route.start}-${route.end}`;
+      input.disabled = isLotado;
+
+      const label = document.createElement('label');
+      label.htmlFor = routeId;
+      label.style.cursor = isLotado ? 'not-allowed' : 'pointer';
+      label.style.marginLeft = '10px';
+      label.style.flex = '1';
+      label.innerHTML = escapeHtml(route.label) + (isLotado ? ' <span class="lotado-badge">🚫 LOTADO</span>' : '');
+
+      const row = document.createElement('div');
+      row.style.display = 'flex';
+      row.style.alignItems = 'center';
+      row.appendChild(input);
+      row.appendChild(label);
+      el.appendChild(row);
+
+      if (!isLotado) {
+        el.addEventListener('click', (e) => {
+          if (e.target !== input) input.click();
+        });
+        input.addEventListener('change', function() {
+          document.querySelectorAll('#deliveryOptionsContainer .time-option').forEach(o => o.classList.remove('selected'));
+          el.classList.add('selected');
+          selectedTime = this.value;
+          selectedTimeLabel = route.label;
+          nightFeeAmount = (route.nightFee || route.sundayFee) ? (route.fee || 29.90) : 0;
+          saveLinkFormData();
+          if (document.getElementById('page6').classList.contains('active')) updateReviewData();
+        });
+      }
+
+      optionsContainer.appendChild(el);
+    });
+  }
+
+  document.getElementById('timeOptions').classList.remove('hidden');
+  saveLinkFormData();
+}
+
+function resetCalendar() {
+  document.getElementById('noDeliveryMessage').classList.add('hidden');
+  document.getElementById('timeOptions').classList.add('hidden');
+  selectedDate = null;
+  selectedTime = null;
+  selectedTimeLabel = null;
+  nightFeeAmount = 0;
+  holidayFeeAmount = 0;
+  holidayFeeLabel = '';
+  renderCalendar(currentMonth, currentYear);
+}
+
+// ============================================================
+// PAGAMENTO DINHEIRO (RETIRADA) + CARTÃO PARCELAS + CUPOM
+// ============================================================
+function updatePaymentMethodVisibility() {
+  const cashOption = document.getElementById('paymentCashOptionWrapper');
+  const cashRadio = document.getElementById('paymentCashPickup');
+  const isPickup = currentDeliveryType === 'pickup';
+
+  if (cashOption) cashOption.classList.toggle('hidden', !isPickup);
+  if (!isPickup && cashRadio && cashRadio.checked) {
+    cashRadio.checked = false;
+  }
+  updatePaymentMethodExtras();
+}
+
+function updatePaymentMethodExtras() {
+  const method = document.querySelector('input[name="paymentMethod"]:checked')?.value || '';
+  const cashBox = document.getElementById('dinheiroDetalhesBox');
+  const cardBox = document.getElementById('creditCardExtraBox');
+
+  if (cashBox) cashBox.classList.toggle('hidden', method !== 'cashPickup' || currentDeliveryType !== 'pickup');
+  if (cardBox) cardBox.classList.toggle('hidden', method !== 'creditCard');
+
+  if (method === 'cashPickup' && currentDeliveryType === 'pickup') {
+    const cb = getCashBreakdown();
+    const disc = getDiscountBreakdown();
+    document.getElementById('dinheiroResumoValores').innerHTML = `
+      <div style="display:flex;justify-content:space-between;"><span>Total com desconto (${disc.activeDiscountLabel || '5% OFF'}):</span><strong>${formatBRL(cb.finalTotal)}</strong></div>
+      <div style="display:flex;justify-content:space-between;color:#d63384;"><span>Sinal 30% agora via PIX:</span><strong>${formatBRL(cb.sinalPix)}</strong></div>
+      <div style="display:flex;justify-content:space-between;color:#155724;"><span>Restante 70% em Dinheiro na Retirada:</span><strong>${formatBRL(cb.restanteDinheiro)}</strong></div>`;
+    atualizarValidacaoTroco();
+  }
+
+  if (method === 'creditCard') {
+    renderizarSimuladorParcelas();
+  }
+
+  if (document.getElementById('page6').classList.contains('active')) {
+    updateReviewData();
+  }
+}
+
+function renderizarSimuladorParcelas() {
+  const totalBase = getTotalWithShipping();
+  const lista = document.getElementById('parcelasSimuladorLista');
+  if (!lista) return;
+  let html = '';
+  for (let n = 1; n <= 12; n++) {
+    const totalComJuros = n === 1 ? totalBase : totalBase * Math.pow(1 + TAXA_JUROS_CARTAO, n);
+    const parcela = totalComJuros / n;
+    if (n === 1 || parcela >= 5.00) {
+      html += `<div class="parcela-linha ${n === 1 ? 'sem-juros' : ''}">
+        <span>${n}x de ${formatBRL(parcela)}</span>
+        <span>${n === 1 ? 'Sem juros' : `(${formatBRL(totalComJuros)})`}</span>
+      </div>`;
+    }
+  }
+  lista.innerHTML = html;
+}
+
+function definirPrecisaTroco(sim) {
+  precisaTroco = !!sim;
+  document.getElementById('btnTrocoNao').classList.toggle('active', !precisaTroco);
+  document.getElementById('btnTrocoSim').classList.toggle('active', precisaTroco);
+  document.getElementById('trocoInputGroup').classList.toggle('hidden', !precisaTroco);
+  atualizarValidacaoTroco();
+}
+
+function atualizarValidacaoTroco() {
+  const method = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+  if (method !== 'cashPickup') return true;
+  const cb = getCashBreakdown();
+  if (!precisaTroco) return true;
+  const val = parseFloat(String(document.getElementById('trocoValorInput').value || '').replace(',', '.')) || 0;
+  const fb = document.getElementById('trocoFeedback');
+  if (val <= cb.restanteDinheiro) {
+    fb.style.color = '#dc3545';
+    fb.textContent = `⚠️ Informe um valor maior que ${formatBRL(cb.restanteDinheiro)}.`;
+    return false;
+  }
+  fb.style.color = '#28a745';
+  fb.textContent = `✅ Levaremos ${formatBRL(val - cb.restanteDinheiro)} de troco para você na retirada.`;
+  return true;
+}
+
+async function applyCouponFromRevisao() {
+  const code = document.getElementById('cupomRevisao').value.trim().toUpperCase();
+  const msgEl = document.getElementById('cupomRevisaoMessage');
+  if (!code) {
+    msgEl.innerHTML = '<div class="cupom-invalid">Digite um código de cupom</div>';
+    return;
+  }
+  const coupon = coupons[code];
+  if (!coupon) {
+    msgEl.innerHTML = '<div class="cupom-invalid">Cupom inválido ou expirado</div>';
+    return;
+  }
+  if (coupon.validUntil && new Date() > parseYMD(coupon.validUntil)) {
+    msgEl.innerHTML = '<div class="cupom-invalid">Este cupom expirou</div>';
+    return;
+  }
+  const { total } = getAllProducts();
+  if (coupon.minPurchase && total < coupon.minPurchase) {
+    msgEl.innerHTML = `<div class="cupom-invalid">Valor mínimo de ${formatBRL(coupon.minPurchase)} para este cupom</div>`;
+    return;
+  }
+  if (coupon.type === 'free_shipping' && coupon.cities && !coupon.cities.includes(selectedCity)) {
+    msgEl.innerHTML = `<div class="cupom-invalid">Cupom válido apenas para: ${coupon.cities.join(', ')}</div>`;
+    return;
+  }
+
+  appliedCoupon = coupon;
+  appliedCouponCode = code;
+  const disc = getDiscountBreakdown();
+  msgEl.innerHTML = `<div class="cupom-valid"><i class="fas fa-check-circle"></i> Cupom <strong>${code}</strong> aplicado! ${disc.comparisonNote ? '<br><small>' + escapeHtml(disc.comparisonNote) + '</small>' : ''}</div>`;
+  updatePaymentMethodExtras();
+  updateReviewData();
+  saveLinkFormData();
+  showToast('🎉 Cupom verificado!', 'success');
+}
+
+// ============================================================
+// NAVEGAÇÃO E VALIDAÇÕES
+// ============================================================
+function getCurrentPageNumber() {
+  for (let i = 1; i <= 6; i++) {
+    if (document.getElementById(`page${i}`).classList.contains('active')) return i;
+  }
+  return 1;
+}
+
+function navigateToPage(pageNumber) {
+  if (pageNumber < 1 || pageNumber > 6) return;
+  clearErrors();
+  document.querySelectorAll('.form-page').forEach(p => { p.classList.remove('active'); p.style.display = ''; });
+  document.getElementById(`page${pageNumber}`).classList.add('active');
+  document.querySelectorAll('.progress-step').forEach(s => s.classList.remove('active', 'completed'));
+  for (let i = 1; i < pageNumber; i++) document.getElementById(`step${i}`)?.classList.add('completed');
+  document.getElementById(`step${pageNumber}`)?.classList.add('active');
+  if (pageNumber === 3) renderCalendar(currentMonth, currentYear);
+  if (pageNumber === 5) updatePaymentMethodVisibility();
+  if (pageNumber === 6) updateReviewData();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validatePage(page) {
+  const errors = [];
+  if (page === 1) {
+    if (!isFromLink) {
+      if (!vendedorNome || !vendedorNome.trim()) errors.push({ field: 'vendedorNome', message: 'Nome do vendedor obrigatório' });
+      const { products } = getAllProducts();
+      if (products.length === 0) errors.push({ field: 'productName1', message: 'Adicione pelo menos um produto válido' });
+    }
+    if (!document.getElementById('buyerName').value.trim()) errors.push({ field: 'buyerName', message: 'Nome do comprador obrigatório' });
+    if (!document.getElementById('buyerPhone').value.trim()) errors.push({ field: 'buyerPhone', message: 'Telefone obrigatório' });
+    if (!document.getElementById('giftedName').value.trim()) errors.push({ field: 'giftedName', message: 'Nome do presenteado obrigatório' });
+    if (!document.getElementById('giftedPhone').value.trim()) errors.push({ field: 'giftedPhone', message: 'Telefone do presenteado obrigatório' });
+    if (!document.querySelector('input[name="deliveryType"]:checked')) errors.push({ field: 'deliveryType', message: 'Selecione o tipo de entrega' });
+  } else if (page === 2) {
+    const dt = document.querySelector('input[name="deliveryType"]:checked')?.value;
+    if (dt === 'delivery') {
+      const city = document.getElementById('deliveryCity').value;
+      if (!city) errors.push({ field: 'deliveryCity', message: 'Selecione a cidade' });
+      if (city === 'other') {
+        if (!document.getElementById('otherCityName').value.trim()) errors.push({ field: 'otherCityName', message: 'Nome da cidade obrigatório' });
+        const cep = document.getElementById('cep').value.trim();
+        if (!/^\d{8}$/.test(cep)) errors.push({ field: 'cep', message: 'CEP deve conter 8 dígitos' });
+      }
+      if (!document.getElementById('street').value.trim()) errors.push({ field: 'street', message: 'Rua obrigatória' });
+      if (!document.getElementById('number').value.trim()) errors.push({ field: 'number', message: 'Número obrigatório' });
+      if (!document.getElementById('neighborhood').value.trim()) errors.push({ field: 'neighborhood', message: 'Bairro obrigatório' });
+    }
+  } else if (page === 3) {
+    const dt = document.querySelector('input[name="deliveryType"]:checked')?.value;
+    if (dt === 'pickup' || (dt === 'delivery' && !isOtherCity)) {
+      if (!selectedDate) errors.push({ field: 'deliveryTime', message: 'Selecione uma data no calendário' });
+      if (!document.querySelector('input[name="deliveryTime"]:checked')) errors.push({ field: 'deliveryTime', message: 'Selecione um horário disponível' });
+    }
+  } else if (page === 4) {
+    const sendCard = document.querySelector('input[name="sendCard"]:checked')?.value;
+    if (!sendCard) errors.push({ field: 'sendCard', message: 'Selecione se quer cartão' });
+    if (sendCard === 'yes') {
+      if (!document.getElementById('cardMessage').value.trim()) errors.push({ field: 'cardMessage', message: 'Escreva a mensagem do cartão' });
+      if (!document.querySelector('input[name="signedCard"]:checked')) errors.push({ field: 'signedCard', message: 'Confirme sobre a assinatura' });
+    }
+  } else if (page === 5) {
+    const pm = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+    if (!pm) errors.push({ field: 'paymentMethod', message: 'Selecione a forma de pagamento' });
+    if (pm === 'cashPickup' && !atualizarValidacaoTroco()) {
+      errors.push({ field: 'trocoValorInput', message: 'Informe um valor de troco válido' });
+    }
+    if (pm === 'creditCard') {
+      const doc = document.getElementById('customerDocument').value.replace(/\D/g, '');
+      const email = document.getElementById('customerEmail').value.trim();
+      if (doc.length !== 11 && doc.length !== 14) errors.push({ field: 'customerDocument', message: 'Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido' });
+      if (!email || !email.includes('@')) errors.push({ field: 'customerEmail', message: 'Informe um e-mail válido para o link de pagamento' });
+    }
+    if (!document.querySelector('input[name="foundUs"]:checked')) errors.push({ field: 'foundUs', message: 'Nos informe como nos encontrou' });
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+function clearErrors() {
+  document.querySelectorAll('.field-error').forEach(el => el.classList.remove('field-error'));
+  document.querySelectorAll('.error-text').forEach(el => el.classList.remove('show'));
+}
+
+function showErrors(errors) {
+  clearErrors();
+  errors.forEach((err, idx) => {
+    const f = document.getElementById(err.field);
+    const e = document.getElementById(`error${err.field.charAt(0).toUpperCase() + err.field.slice(1)}`);
+    if (f) {
+      f.classList.add('field-error');
+      if (idx === 0) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (e) { e.textContent = err.message; e.classList.add('show'); }
+  });
+}
+
+// ============================================================
+// REVISÃO FINANCEIRA (PÁGINA 6)
+// ============================================================
+function updateReviewData() {
+  const reviewDiv = document.getElementById('reviewData');
+  const cupomReviewSection = document.getElementById('cupomReviewSection');
+  const cupomReviewDetails = document.getElementById('cupomReviewDetails');
+  const totalSection = document.getElementById('finalTotalSection');
+  const totalDetails = document.getElementById('finalTotalDetails');
+  if (!reviewDiv || !totalDetails) return;
+
+  const { products } = getAllProducts();
+  const disc = getDiscountBreakdown();
+  const shipCost = getEffectiveShippingCost();
+  const hFee = getEffectiveHolidayFee();
+  const finalTotal = getTotalWithShipping();
+
+  let html = '';
+  if (vendedorNome) {
+    html += `<div class="review-item"><div class="review-label">Vendedor</div><div class="review-value">${escapeHtml(vendedorNome)} ${isPedidoAnonimo ? '<span class="anonymous-tag">ANÔNIMO</span>' : ''}</div></div>`;
+  }
+  html += `<div class="review-item"><div class="review-label">Produtos</div><div class="review-value">${products.map(p => `${p.quantity}x ${p.code ? escapeHtml(p.code) + ' - ' : ''}${escapeHtml(p.name)}`).join('<br>')}</div></div>`;
+
+  const buyerName = document.getElementById('buyerName').value;
+  const buyerPhone = document.getElementById('buyerPhone').value;
+  const giftedName = document.getElementById('giftedName').value;
+  const giftedPhone = document.getElementById('giftedPhone').value;
+  html += `<div class="review-item"><div class="review-label">Comprador</div><div class="review-value">${escapeHtml(buyerName)} - ${escapeHtml(buyerPhone)}</div></div>`;
+  html += `<div class="review-item"><div class="review-label">Presenteado</div><div class="review-value">${escapeHtml(giftedName)} - ${escapeHtml(giftedPhone)}</div></div>`;
+
+  if (currentDeliveryType === 'pickup') {
+    html += `<div class="review-item"><div class="review-label">Entrega</div><div class="review-value"><strong>Retirada na Loja (São Geraldo - BH)</strong></div></div>`;
+  } else if (isOtherCity) {
+    html += `<div class="review-item"><div class="review-label">Entrega</div><div class="review-value">${escapeHtml(document.getElementById('otherCityName').value)} - CEP ${escapeHtml(document.getElementById('cep').value)}<br>${escapeHtml(document.getElementById('street').value)}, ${escapeHtml(document.getElementById('number').value)} - ${escapeHtml(document.getElementById('neighborhood').value)}</div></div>`;
+  } else {
+    html += `<div class="review-item"><div class="review-label">Entrega</div><div class="review-value">${escapeHtml(document.getElementById('street').value)}, ${escapeHtml(document.getElementById('number').value)}${document.getElementById('complement').value ? ' - ' + escapeHtml(document.getElementById('complement').value) : ''} - ${escapeHtml(document.getElementById('neighborhood').value)} - ${escapeHtml(selectedCity)}</div></div>`;
+  }
+
+  if (selectedDate && !isOtherCity) {
+    const fDate = selectedDate.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    html += `<div class="review-item"><div class="review-label">Data e Horário</div><div class="review-value">${escapeHtml(fDate)} - ${escapeHtml(selectedTimeLabel || '')}</div></div>`;
+  } else if (isOtherCity) {
+    html += `<div class="review-item"><div class="review-label">Prazo de Entrega</div><div class="review-value">${escapeHtml(fretePrazo || 'A combinar')}</div></div>`;
+  }
+
+  let pagResumo = 'PIX Direto';
+  if (disc.paymentMethod === 'creditCard') pagResumo = 'Cartão de Crédito Online (Pagar.me)';
+  if (disc.paymentMethod === 'cashPickup') {
+    const cb = getCashBreakdown();
+    pagResumo = `Dinheiro na Retirada (5% OFF) — Sinal 30% PIX (${formatBRL(cb.sinalPix)}) + Restante Dinheiro (${formatBRL(cb.restanteDinheiro)})`;
+  }
+  html += `<div class="review-item"><div class="review-label">Pagamento</div><div class="review-value">${escapeHtml(pagResumo)}</div></div>`;
+
+  const sendCard = document.querySelector('input[name="sendCard"]:checked')?.value;
+  if (sendCard === 'yes') {
+    html += `<div class="review-item"><div class="review-label">Cartão</div><div class="review-value">${escapeHtml(document.getElementById('cardMessage').value.substring(0, 60))}...</div></div>`;
+  }
+  reviewDiv.innerHTML = html;
+
+  if (appliedCoupon) {
+    cupomReviewSection.classList.remove('hidden');
+    cupomReviewDetails.innerHTML = `<div class="review-item"><div class="review-label">Cupom</div><div class="review-value">${escapeHtml(appliedCouponCode)} <span class="desconto-badge">${escapeHtml(appliedCoupon.description)}</span></div></div>`;
+  } else {
+    cupomReviewSection.classList.add('hidden');
+  }
+
+  // Resumo Financeiro
+  let totalHtml = `<div class="total-item"><span>Valor dos Produtos:</span><span>${formatBRL(disc.productsTotal)}</span></div>`;
+
+  if (disc.activeProductDiscount > 0) {
+    totalHtml += `<div class="total-item"><span class="desconto-label">${escapeHtml(disc.activeDiscountLabel)}:</span><span class="desconto-item">- ${formatBRL(disc.activeProductDiscount)}</span></div>`;
+    if (disc.comparisonNote) {
+      totalHtml += `<div style="font-size:11.5px;color:#155724;margin:-4px 0 8px 0;">ℹ️ ${escapeHtml(disc.comparisonNote)}</div>`;
+    }
+  }
+
+  if (currentDeliveryType === 'delivery') {
+    totalHtml += `<div class="total-item"><span>Frete:</span><span>${shipCost === 0 ? '<strong class="desconto-item">Grátis</strong>' : formatBRL(shipCost)}</span></div>`;
+  }
+  if (hFee > 0) {
+    totalHtml += `<div class="total-item"><span class="taxa-label">${escapeHtml(holidayFeeLabel || 'Taxa Feriado/Data Especial')}:</span><span class="taxa-item">${formatBRL(hFee)}</span></div>`;
+  }
+  if (nightFeeAmount > 0) {
+    totalHtml += `<div class="total-item"><span class="taxa-label">Taxa Horário Noturno/Domingo:</span><span class="taxa-item">${formatBRL(nightFeeAmount)}</span></div>`;
+  }
+  if (addCustomTax && taxaPersonalizadaValor > 0) {
+    totalHtml += `<div class="total-item"><span class="taxa-label">${escapeHtml(taxaPersonalizadaDescricao)}:</span><span class="taxa-item">${formatBRL(taxaPersonalizadaValor)}</span></div>`;
+  }
+
+  totalHtml += `<div class="total-item total-final"><span><strong>TOTAL:</strong></span><span><strong>${formatBRL(finalTotal)}</strong></span></div>`;
+
+  if (disc.paymentMethod === 'cashPickup') {
+    const cb = getCashBreakdown();
+    totalHtml += `
+      <div class="total-item" style="color:#d63384;font-weight:700;margin-top:8px;"><span>💳 Sinal 30% agora (PIX):</span><span>${formatBRL(cb.sinalPix)}</span></div>
+      <div class="total-item" style="color:#155724;font-weight:700;"><span>💵 Restante 70% em Dinheiro na Retirada:</span><span>${formatBRL(cb.restanteDinheiro)}</span></div>`;
+  }
+
+  totalDetails.innerHTML = totalHtml;
+  totalSection.classList.remove('hidden');
+}
+
+// ============================================================
+// ENVIO PARA PLANILHA, EMAILJS E PAGAR.ME
+// ============================================================
+function generateOrderNumber() {
+  const digits = (document.getElementById('buyerPhone').value || '').replace(/\D/g, '');
+  const last4 = digits.slice(-4) || '0000';
+  const now = new Date();
+  return `${last4}${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}${String(now.getSeconds()).padStart(2,'0')}`;
+}
+
+function prepareExcelData() {
+  const now = new Date();
+  const formattedDateTime = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+  const { products } = getAllProducts();
+  const disc = getDiscountBreakdown();
+  const buyerName = document.getElementById('buyerName').value;
+  const buyerPhone = document.getElementById('buyerPhone').value;
+  const giftedName = document.getElementById('giftedName').value;
+  const giftedPhone = document.getElementById('giftedPhone').value;
+  const sendCard = document.querySelector('input[name="sendCard"]:checked')?.value;
+  const cardMessage = document.getElementById('cardMessage')?.value || '';
+  const foundUs = document.querySelector('input[name="foundUs"]:checked')?.value || '';
+
+  const formattedProductTotal = getProductTotalForSpreadsheet().toFixed(2).replace('.', ',');
+  const formattedShipping = getShippingAndFeesForSpreadsheet().toFixed(2).replace('.', ',');
+
+  let kitsCount = 0;
+  const productDetails = [];
+  products.forEach(p => {
+    kitsCount += p.quantity;
+    productDetails.push(`${p.quantity}x ${p.code || ''} ${p.name}`);
+  });
+  const productsDescription = `(${kitsCount} Kits ${products.map(p => `${p.quantity}x${p.code}`).join(' ')}) - ${productDetails.join(' / ')}`;
+
+  let streetNumber = '', complement = '', neighborhood = '', city = '', reference = '', cep = '';
+  if (currentDeliveryType === 'delivery') {
+    streetNumber = `${document.getElementById('street').value}, ${document.getElementById('number').value}`;
+    complement = document.getElementById('complement').value || '';
+    neighborhood = document.getElementById('neighborhood').value;
+    if (isOtherCity) {
+      city = document.getElementById('otherCityName').value;
+      cep = document.getElementById('cep').value;
+    } else {
+      city = selectedCity;
+    }
+    reference = document.getElementById('referencePoint').value || '';
+  }
+
+  let deliveryDate = '';
+  if (selectedDate && !isOtherCity) {
+    const days = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+    deliveryDate = `${String(selectedDate.getDate()).padStart(2,'0')}/${String(selectedDate.getMonth()+1).padStart(2,'0')}/${selectedDate.getFullYear()} - ${days[selectedDate.getDay()]}`;
+  } else if (isOtherCity) {
+    deliveryDate = `A combinar (${fretePrazo})`;
+  }
+
+  let paymentText = '';
+  if (disc.paymentMethod === 'pix') {
+    paymentText = `PIX (CNPJ ${PIX_KEY})`;
+  } else if (disc.paymentMethod === 'creditCard') {
+    paymentText = generatedPaymentLink ? `LINK PAGAR.ME: ${generatedPaymentLink}` : 'LINK Cartao de Credito Pagar.me';
+  } else if (disc.paymentMethod === 'cashPickup') {
+    const cb = getCashBreakdown();
+    const trocoVal = parseFloat(document.getElementById('trocoValorInput').value || '0') || 0;
+    const trocoTxt = precisaTroco && trocoVal > cb.restanteDinheiro
+      ? `Troco p/ R$ ${trocoVal.toFixed(2).replace('.',',')} (levar R$ ${(trocoVal - cb.restanteDinheiro).toFixed(2).replace('.',',')})`
+      : 'Sem troco';
+    paymentText = `DINHEIRO (RETIRADA 5% OFF) | Sinal 30% PIX: R$ ${cb.sinalPix.toFixed(2).replace('.',',')} | Cobrar Dinheiro: R$ ${cb.restanteDinheiro.toFixed(2).replace('.',',')} | ${trocoTxt}`;
+  }
+
+  let cupomInfo = '';
+  if (appliedCoupon) {
+    cupomInfo = `CUPOM: ${appliedCouponCode} - ${appliedCoupon.description}`;
+  }
+  if (disc.activeDiscountSource === 'payment' && disc.paymentPct > 0) {
+    cupomInfo += (cupomInfo ? ' | ' : '') + `DESC: ${disc.activeDiscountLabel}`;
+  }
+
+  let otherCityInfo = '';
+  if (isOtherCity) {
+    otherCityInfo = `OUTRA CIDADE: ${city} - CEP: ${cep} - Frete: ${freteTipo} - Prazo: ${fretePrazo} - Valor: R$ ${freteValor.toFixed(2)}`;
+  }
+
+  const data = new Array(60).fill('');
+  data[0] = formattedDateTime;
+  data[1] = buyerName;
+  data[2] = buyerPhone;
+  data[3] = productsDescription;
+  data[4] = formattedProductTotal;
+  data[5] = formattedShipping;
+  data[6] = vendedorNome || 'Vendedor não informado';
+  data[8] = giftedName;
+  data[9] = giftedPhone;
+  data[10] = streetNumber;
+  data[11] = complement;
+  data[12] = neighborhood;
+  data[13] = city;
+  data[14] = reference;
+  data[15] = deliveryDate;
+  data[16] = selectedTimeLabel || '';
+  data[17] = sendCard === 'yes' ? 'Sim' : 'Não';
+  data[18] = cardMessage.replace(/\n/g, ' ');
+  data[32] = paymentText;
+  data[46] = foundUs;
+  data[48] = isPedidoAnonimo ? 'ANONIMO' : 'Sim';
+  data[50] = cupomInfo;
+  data[51] = disc.activeProductDiscount > 0 ? `R$ ${disc.activeProductDiscount.toFixed(2)}` : '';
+  data[52] = orderNumber;
+  data[53] = linkId || '';
+  data[54] = cep;
+  data[55] = otherCityInfo;
+  data[56] = isOtherCity ? 'SIM' : 'NÃO';
+  data[57] = allowOtherCity ? 'SIM' : 'NÃO';
+  data[58] = addCustomTax && taxaPersonalizadaValor > 0 ? `${taxaPersonalizadaDescricao}: R$ ${taxaPersonalizadaValor.toFixed(2)}` : '';
+  data[59] = `${nightFeeAmount > 0 ? 'Noturna/Dom: ' + nightFeeAmount.toFixed(2) + ' ' : ''}${getEffectiveHolidayFee() > 0 ? 'Feriado: ' + getEffectiveHolidayFee().toFixed(2) : ''}`.trim();
+  return data;
+}
+
+async function gerarLinkPagarmeMundoCarol() {
+  const finalTotal = getTotalWithShipping();
+  const buyerName = document.getElementById('buyerName').value.trim();
+  const buyerPhone = document.getElementById('buyerPhone').value.replace(/\D/g, '');
+  const doc = document.getElementById('customerDocument').value.replace(/\D/g, '');
+  const email = document.getElementById('customerEmail').value.trim();
+
+  const enderecoObj = currentDeliveryType === 'delivery'
+    ? {
+        cep: document.getElementById('cep')?.value || '31050650',
+        endereco: document.getElementById('street')?.value || 'Endereço não informado',
+        numero: document.getElementById('number')?.value || 'S/N',
+        bairro: document.getElementById('neighborhood')?.value || 'Centro',
+        cidade: isOtherCity ? (document.getElementById('otherCityName')?.value || 'Belo Horizonte') : (selectedCity || 'Belo Horizonte'),
+        uf: 'MG'
+      }
+    : {
+        cep: '31050650',
+        endereco: 'Praça Santuário São Geraldo',
+        numero: '46B',
+        bairro: 'São Geraldo',
+        cidade: 'Belo Horizonte',
+        uf: 'MG'
+      };
+
+  const { data, error } = await supabaseClient.functions.invoke('criar-link-mundo-carol', {
+    body: {
+      pedidoId: orderNumber,
+      origem: 'mundo_carol',
+      clienteNome: buyerName,
+      clienteEmail: email,
+      clienteDocumento: doc,
+      clienteTelefone: buyerPhone,
+      endereco: enderecoObj,
+      total: finalTotal,
+      metodosPagamento: ['credit_card']
+    }
+  });
+
+  if (error) throw new Error(error.message || 'Erro ao chamar função Pagar.me');
+  const link = data && (data.paymentLink || data.url);
+  if (!link) throw new Error((data && data.error) || 'Link de pagamento não retornado pela Pagar.me');
+  return link;
+}
+
+async function enviarDadosParaPlanilha(dados) {
+  const params = new URLSearchParams();
+  params.append('action', 'inserir_pedido');
+  params.append('senha', CORRECT_PASSWORD);
+  params.append('dados', JSON.stringify(dados));
+  const url = `${WEB_APP_URL}?${params.toString()}`;
+  const response = await fetch(url, { method: 'GET', mode: 'cors', credentials: 'omit', headers: { 'Accept': 'application/json' } });
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  const res = await response.json();
+  return { success: res.status === 'sucesso' || res.success === true };
+}
+
+async function enviarEmailBackupAutomatico() {
+  try {
+    const disc = getDiscountBreakdown();
+    const { products } = getAllProducts();
+    const finalTotal = getTotalWithShipping();
+    const params = {
+      order_number: orderNumber,
+      data_hora: new Date().toLocaleString('pt-BR'),
+      vendedor_nome: vendedorNome || 'Não informado',
+      pedido_anonimo: isPedidoAnonimo ? 'SIM' : 'NÃO',
+      cliente_nome: document.getElementById('buyerName').value,
+      cliente_telefone: document.getElementById('buyerPhone').value,
+      presenteado_nome: document.getElementById('giftedName').value,
+      presenteado_telefone: document.getElementById('giftedPhone').value,
+      tipo_entrega: currentDeliveryType === 'pickup' ? 'RETIRADA NA LOJA' : 'ENTREGA',
+      cidade_entrega: currentDeliveryType === 'pickup' ? 'Retirada Loja' : (isOtherCity ? document.getElementById('otherCityName').value : selectedCity),
+      data_agendamento: selectedDate ? selectedDate.toLocaleDateString('pt-BR') : 'A combinar',
+      horario_agendamento: selectedTimeLabel || 'A definir',
+      produtos_texto_simples: products.map(p => `${p.quantity}x ${p.code} ${p.name}`).join(' / '),
+      metodo_pagamento: disc.paymentMethod === 'cashPickup' ? 'Dinheiro Retirada (30% PIX + 70% Dinheiro)' : (disc.paymentMethod === 'creditCard' ? `Cartão Pagar.me (${generatedPaymentLink})` : 'PIX'),
+      valor_total: formatBRL(finalTotal)
+    };
+    await emailjs.send('service_a6ry34s', 'template_luh9f0z', params);
+    return true;
+  } catch (e) {
+    console.warn('EmailJS backup falhou:', e);
+    return false;
+  }
+}
+
+function iniciarProcessoEnvio() {
+  if (isSubmitting) return;
+  const v5 = validatePage(5);
+  if (!v5.valid) {
+    navigateToPage(5);
+    showErrors(v5.errors);
+    showToast('Verifique os dados da Etapa 5 antes de enviar', 'warning');
+    return;
+  }
+
+  orderNumber = generateOrderNumber();
+  generatedPaymentLink = '';
+  generatedPixCopiaCola = '';
+  isSubmitting = true;
+  tentativaAtual = 1;
+  tempoRestante = 15;
+
+  mostrarPaginaEnvio();
+  iniciarContadorRegressivo();
+  realizarTentativaEnvio();
+}
+
+function mostrarPaginaEnvio() {
+  document.querySelectorAll('.form-page').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
+  const env = document.getElementById('enviandoPage');
+  env.style.display = 'block';
+  env.classList.add('active');
+  document.getElementById('tentativaNumero').textContent = tentativaAtual;
+  document.getElementById('contadorNumero').textContent = tempoRestante;
+  document.getElementById('mainHeader').style.display = 'none';
+  document.getElementById('productsSummary').style.display = 'none';
+  document.getElementById('progressIndicator').style.display = 'none';
+}
+
+function iniciarContadorRegressivo() {
+  if (contadorInterval) clearInterval(contadorInterval);
+  tempoRestante = 15;
+  document.getElementById('contadorNumero').textContent = tempoRestante;
+  contadorInterval = setInterval(() => {
+    tempoRestante--;
+    document.getElementById('contadorNumero').textContent = tempoRestante;
+    if (tempoRestante <= 0) {
+      clearInterval(contadorInterval);
+      if (tentativaAtual >= maxTentativas) mostrarFallbackWhatsApp('Tempo limite excedido.');
+      else iniciarSegundaTentativa();
+    }
+  }, 1000);
+}
+
+async function realizarTentativaEnvio() {
+  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+  try {
+    if (paymentMethod === 'creditCard' && !generatedPaymentLink) {
+      document.getElementById('statusTexto').textContent = 'Gerando link seguro na Pagar.me...';
+      try {
+        generatedPaymentLink = await gerarLinkPagarmeMundoCarol();
+      } catch (errPg) {
+        console.warn('Falha ao gerar link Pagar.me:', errPg);
+      }
+    }
+
+    if (paymentMethod === 'pix') {
+      generatedPixCopiaCola = gerarPixCopiaCola(PIX_KEY, 'Mundo Carol', 'Belo Horizonte', getTotalWithShipping(), 'Pedido' + orderNumber);
+    } else if (paymentMethod === 'cashPickup') {
+      const cb = getCashBreakdown();
+      generatedPixCopiaCola = gerarPixCopiaCola(PIX_KEY, 'Mundo Carol', 'Belo Horizonte', cb.sinalPix, 'Sinal' + orderNumber);
+    }
+
+    document.getElementById('statusTexto').textContent = 'Registrando pedido na Mundo Carol...';
+    dadosParaEnvio = prepareExcelData();
+    await enviarDadosParaPlanilha(dadosParaEnvio);
+
+    document.getElementById('statusTexto').textContent = 'Enviando confirmação...';
+    await enviarEmailBackupAutomatico();
+
+    if (contadorInterval) clearInterval(contadorInterval);
+    mostrarPaginaPagamento();
+  } catch (error) {
+    console.error('Erro envio:', error);
+    if (tentativaAtual < maxTentativas) {
+      document.getElementById('statusTexto').textContent = 'Oscilação na conexão. Tentando novamente...';
+      setTimeout(iniciarSegundaTentativa, 1500);
+    } else {
+      if (contadorInterval) clearInterval(contadorInterval);
+      mostrarFallbackWhatsApp(error.message);
+    }
+  }
+}
+
+function iniciarSegundaTentativa() {
+  tentativaAtual = 2;
+  document.getElementById('enviandoTitulo').textContent = '↻ Tentando novamente...';
+  document.getElementById('tentativaNumero').textContent = tentativaAtual;
+  iniciarContadorRegressivo();
+  realizarTentativaEnvio();
+}
+
+// ============================================================
+// TELA FINAL + PERSISTÊNCIA PARA REABRIR O MESMO LINK
+// ============================================================
+function mostrarPaginaPagamento() {
+  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+  const { products } = getAllProducts();
+  const disc = getDiscountBreakdown();
+  const finalTotal = getTotalWithShipping();
+  const cb = getCashBreakdown();
+
+  const trocoVal = parseFloat(document.getElementById('trocoValorInput')?.value || '0') || 0;
+  const dadosConfirmacao = {
+    orderNumber,
+    buyerName: document.getElementById('buyerName').value,
+    buyerPhone: document.getElementById('buyerPhone').value,
+    deliveryLabel: currentDeliveryType === 'pickup' ? 'Retirada na Loja (São Geraldo - BH)' : `${selectedCity || document.getElementById('otherCityName')?.value || ''}`,
+    dateLabel: selectedDate ? `${selectedDate.toLocaleDateString('pt-BR')} - ${selectedTimeLabel || ''}` : `Prazo: ${fretePrazo || 'A combinar'}`,
+    paymentMethod,
+    products,
+    productsTotal: disc.productsTotal,
+    activeProductDiscount: disc.activeProductDiscount,
+    activeDiscountLabel: disc.activeDiscountLabel,
+    shippingCost: getEffectiveShippingCost(),
+    holidayFee: getEffectiveHolidayFee(),
+    holidayFeeLabel,
+    nightFee: nightFeeAmount || 0,
+    customTax: addCustomTax ? (taxaPersonalizadaValor || 0) : 0,
+    customTaxDesc: taxaPersonalizadaDescricao,
+    finalTotal,
+    pixCopiaCola: generatedPixCopiaCola,
+    paymentLink: generatedPaymentLink,
+    sinalPix: cb.sinalPix,
+    restanteDinheiro: cb.restanteDinheiro,
+    precisaTroco,
+    trocoPara: trocoVal,
+    confirmedAt: Date.now()
+  };
+
+  if (linkId) {
+    localStorage.setItem(`pedido_confirmado_${linkId}`, JSON.stringify(dadosConfirmacao));
+    localStorage.removeItem(`mundoCarol_link_${linkId}`);
+  }
+  mostrarPedidoConfirmadoPersistente(dadosConfirmacao);
+  isSubmitting = false;
+  showToast(`✅ Pedido confirmado! Nº: ${orderNumber}`, 'success');
+}
+
+function mostrarPedidoConfirmadoPersistente(d) {
+  document.querySelectorAll('.form-page').forEach(p => { p.style.display = 'none'; p.classList.remove('active'); });
+  document.getElementById('mainHeader').style.display = 'none';
+  document.getElementById('productsSummary').style.display = 'none';
+  document.getElementById('progressIndicator').style.display = 'none';
+
+  const summaryHtml = buildSummaryHtml(d);
+
+  if (d.paymentMethod === 'pix' || d.paymentMethod === 'cashPickup') {
+    const page = document.getElementById('thankYouPagePix');
+    page.style.display = 'block';
+    page.classList.add('active');
+    document.getElementById('pedidoNumeroPix').textContent = d.orderNumber;
+    document.getElementById('paymentDetails').innerHTML = summaryHtml;
+
+    const isCash = d.paymentMethod === 'cashPickup';
+    const pixAmount = isCash ? d.sinalPix : d.finalTotal;
+    const cashBanner = document.getElementById('cashPickupBanner');
+
+    if (isCash) {
+      document.getElementById('pixBoxTitle').textContent = 'Pague o Sinal de 30% via PIX';
+      document.getElementById('pixSubtitle').textContent = 'Para confirmar sua reserva de Retirada na Loja com 5% OFF, realize o PIX do sinal de 30% abaixo:';
+      cashBanner.classList.remove('hidden');
+      const trocoTxt = d.precisaTroco && d.trocoPara > d.restanteDinheiro
+        ? `Troco para ${formatBRL(d.trocoPara)} (levar ${formatBRL(d.trocoPara - d.restanteDinheiro)})`
+        : 'Sem necessidade de troco (valor exato)';
+      cashBanner.innerHTML = `<strong><i class="fas fa-money-bill-wave"></i> Pagamento Restante na Retirada (70%):</strong><br>
+        Valor a pagar <strong>somente em dinheiro em espécie</strong> na retirada na loja: <strong style="font-size:16px;color:#155724;">${formatBRL(d.restanteDinheiro)}</strong><br>
+        <small>${escapeHtml(trocoTxt)}</small>`;
+    } else {
+      document.getElementById('pixBoxTitle').textContent = 'Pagamento via PIX';
+      document.getElementById('pixSubtitle').textContent = 'Escaneie o QR Code ou copie o código PIX abaixo para finalizar:';
+      cashBanner.classList.add('hidden');
+    }
+
+    document.getElementById('pixValorDestaque').textContent = formatBRL(pixAmount);
+    const copiaCola = d.pixCopiaCola || gerarPixCopiaCola(PIX_KEY, 'Mundo Carol', 'Belo Horizonte', pixAmount, 'Pedido' + d.orderNumber);
+    document.getElementById('pixCopiaColaTexto').textContent = copiaCola;
+
+    const qrDiv = document.getElementById('pixQrCodeContainer');
+    qrDiv.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(qrDiv, { text: copiaCola, width: 200, height: 200, colorDark: '#d63384', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+    }
+
+    document.getElementById('copyPixCopiaColaBtn').onclick = () => copyToClipboard(copiaCola, '✅ PIX Copia e Cola copiado!');
+    document.getElementById('copyPixKeyBtn').onclick = () => copyToClipboard(PIX_KEY, '✅ Chave PIX CNPJ copiada!');
+    document.getElementById('whatsappPixBtn').onclick = () => {
+      const msg = `Olá! Acabei de enviar o Pedido *#${d.orderNumber}* (${d.buyerName}) no valor de ${formatBRL(d.finalTotal)}.${isCash ? ` Pagamento: Dinheiro Retirada (Sinal 30% PIX: ${formatBRL(d.sinalPix)} + Restante Dinheiro: ${formatBRL(d.restanteDinheiro)}).` : ' Pagamento via PIX.'} Segue o comprovante:`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+  } else {
+    const page = document.getElementById('thankYouPageCard');
+    page.style.display = 'block';
+    page.classList.add('active');
+    document.getElementById('pedidoNumeroCard').textContent = d.orderNumber;
+    document.getElementById('paymentDetailsCard').innerHTML = summaryHtml;
+
+    if (d.paymentLink) {
+      document.getElementById('cardLinkArea').classList.remove('hidden');
+      document.getElementById('cardLinkFallbackArea').classList.add('hidden');
+      document.getElementById('pagarmeLinkText').value = d.paymentLink;
+      document.getElementById('openPagarmeLinkBtn').onclick = () => window.open(d.paymentLink, '_blank');
+      document.getElementById('copyPagarmeLinkBtn').onclick = () => copyToClipboard(d.paymentLink, '✅ Link de pagamento copiado!');
+    } else {
+      document.getElementById('cardLinkArea').classList.add('hidden');
+      document.getElementById('cardLinkFallbackArea').classList.remove('hidden');
+      document.getElementById('whatsappCardBtn').onclick = () => {
+        const msg = `Olá! Enviei o Pedido *#${d.orderNumber}* (${d.buyerName}) no valor de ${formatBRL(d.finalTotal)} e gostaria de receber o Link de Cartão de Crédito.`;
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+      };
+    }
+
+    document.getElementById('whatsappCardInfoBtn').onclick = () => {
+      const msg = `Olá! Sobre o Pedido *#${d.orderNumber}* (${d.buyerName}) - ${formatBRL(d.finalTotal)}.`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildSummaryHtml(d) {
+  let html = `
+    <div class="review-item"><div class="review-label">Cliente</div><div class="review-value">${escapeHtml(d.buyerName)}</div></div>
+    <div class="review-item"><div class="review-label">Nº do Pedido</div><div class="review-value"><strong>${escapeHtml(d.orderNumber)}</strong></div></div>
+    <div class="review-item"><div class="review-label">Entrega / Retirada</div><div class="review-value">${escapeHtml(d.deliveryLabel)}<br><small>${escapeHtml(d.dateLabel)}</small></div></div>
+    <div class="review-item"><div class="review-label">Produtos</div><div class="review-value">${(d.products || []).map(p => `${p.quantity}x ${p.code ? escapeHtml(p.code) + ' - ' : ''}${escapeHtml(p.name)}`).join('<br>')}</div></div>`;
+  if (d.activeProductDiscount > 0) {
+    html += `<div class="review-item"><div class="review-label desconto-label">${escapeHtml(d.activeDiscountLabel || 'Desconto')}</div><div class="review-value desconto-item">- ${formatBRL(d.activeProductDiscount)}</div></div>`;
+  }
+  if (d.shippingCost > 0) html += `<div class="review-item"><div class="review-label">Frete</div><div class="review-value">${formatBRL(d.shippingCost)}</div></div>`;
+  if (d.holidayFee > 0) html += `<div class="review-item"><div class="review-label taxa-label">${escapeHtml(d.holidayFeeLabel || 'Taxa Feriado')}</div><div class="review-value taxa-item">${formatBRL(d.holidayFee)}</div></div>`;
+  if (d.nightFee > 0) html += `<div class="review-item"><div class="review-label taxa-label">Taxa Noturna/Dom</div><div class="review-value taxa-item">${formatBRL(d.nightFee)}</div></div>`;
+  if (d.customTax > 0) html += `<div class="review-item"><div class="review-label taxa-label">${escapeHtml(d.customTaxDesc || 'Taxa Extra')}</div><div class="review-value taxa-item">${formatBRL(d.customTax)}</div></div>`;
+  html += `<div class="review-item"><div class="review-label"><strong>VALOR TOTAL</strong></div><div class="review-value" style="font-weight:bold;color:var(--primary);font-size:17px;">${formatBRL(d.finalTotal)}</div></div>`;
+  return html;
+}
+
+function mostrarFallbackWhatsApp(erroDetalhe = '') {
+  document.querySelectorAll('.form-page').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
+  const wp = document.getElementById('whatsappFallbackPage');
+  wp.style.display = 'block';
+  wp.classList.add('active');
+  document.getElementById('pedidoNumeroFallback').textContent = orderNumber;
+  if (erroDetalhe) document.getElementById('fallbackErroDetalhe').textContent = erroDetalhe;
+
+  document.getElementById('whatsappFallbackBtn').onclick = () => {
+    const { products } = getAllProducts();
+    const finalTotal = getTotalWithShipping();
+    const disc = getDiscountBreakdown();
+    let msg = `*PEDIDO - Mundo Carol*\n\n*Pedido Nº:* ${orderNumber}\n*Cliente:* ${document.getElementById('buyerName').value}\n*Telefone:* ${document.getElementById('buyerPhone').value}\n`;
+    msg += `*Produtos:*\n${products.map(p => `${p.quantity}x ${p.code || ''} ${p.name}`).join('\n')}\n`;
+    msg += `*Total:* ${formatBRL(finalTotal)}\n*Pagamento:* ${disc.paymentMethod}\n`;
+    if (selectedDate) msg += `*Data:* ${selectedDate.toLocaleDateString('pt-BR')} - ${selectedTimeLabel || ''}\n`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+  document.getElementById('voltarEnvioBtn').onclick = () => {
+    isSubmitting = false;
+    iniciarProcessoEnvio();
+  };
+}
+
+// ============================================================
+// EVENT LISTENERS INICIAIS
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+  checkIfFromLink();
+  renderCalendar(currentMonth, currentYear);
+  if (!isFromLink) renderVendorCalendar();
+  updateProductsSummary();
+
+  document.getElementById('nextPage1').addEventListener('click', () => {
+    const v = validatePage(1);
+    if (!v.valid) { showErrors(v.errors); showToast('Preencha todos os campos obrigatórios', 'warning'); return; }
+    const dt = document.querySelector('input[name="deliveryType"]:checked')?.value;
+    navigateToPage(dt === 'pickup' ? 3 : 2);
+  });
+  document.getElementById('prevPage2').addEventListener('click', () => navigateToPage(1));
+  document.getElementById('nextPage2').addEventListener('click', () => {
+    const v = validatePage(2);
+    if (!v.valid) { showErrors(v.errors); showToast('Preencha os dados de entrega', 'warning'); return; }
+    navigateToPage(3);
+  });
+  document.getElementById('prevPage3').addEventListener('click', () => {
+    const dt = document.querySelector('input[name="deliveryType"]:checked')?.value;
+    navigateToPage(dt === 'pickup' ? 1 : 2);
+  });
+  document.getElementById('nextPage3').addEventListener('click', () => {
+    const v = validatePage(3);
+    if (!v.valid) { showErrors(v.errors); showToast('Selecione data e horário', 'warning'); return; }
+    navigateToPage(4);
+  });
+  document.getElementById('prevPage4').addEventListener('click', () => navigateToPage(3));
+  document.getElementById('nextPage4').addEventListener('click', () => {
+    const v = validatePage(4);
+    if (!v.valid) { showErrors(v.errors); showToast('Verifique os dados do cartão de mensagem', 'warning'); return; }
+    navigateToPage(5);
+  });
+  document.getElementById('prevPage5').addEventListener('click', () => navigateToPage(4));
+  document.getElementById('nextPage5').addEventListener('click', () => {
+    const v = validatePage(5);
+    if (!v.valid) { showErrors(v.errors); showToast('Verifique os campos de pagamento', 'warning'); return; }
+    navigateToPage(6);
+  });
+  document.getElementById('prevPage6').addEventListener('click', () => navigateToPage(5));
+  document.getElementById('submitButton').addEventListener('click', iniciarProcessoEnvio);
+
+  // Vendedor
+  if (!isFromLink) {
+    updateFreteConfigSection();
+    updateTaxaPersonalizadaSection();
+    updatePrazoMinimoSection();
+
+    document.getElementById('vendedorNome').addEventListener('input', function() {
+      vendedorNome = removeSpaces(this.value);
+      updateVendedorDisplay();
+      saveFormData();
+    });
+    document.getElementById('pedidoAnonimo').addEventListener('change', function() {
+      isPedidoAnonimo = this.checked;
+      updateAnonimoDisplay();
+      saveFormData();
+    });
+    document.getElementById('prazoMinimo').addEventListener('input', function() {
+      prazoMinimo = Math.max(0, parseInt(this.value, 10) || 0);
+      renderCalendar(currentMonth, currentYear);
+      saveFormData();
+    });
+    document.getElementById('allowOtherCityYes').addEventListener('change', () => { allowOtherCity = true; updateFreteConfigSection(); saveFormData(); });
+    document.getElementById('allowOtherCityNo').addEventListener('change', () => { allowOtherCity = false; updateFreteConfigSection(); saveFormData(); });
+    document.getElementById('freteTipo').addEventListener('input', function() { freteTipo = removeSpaces(this.value); saveFormData(); });
+    document.getElementById('fretePrazo').addEventListener('input', function() { fretePrazo = removeSpaces(this.value); saveFormData(); });
+    document.getElementById('freteValor').addEventListener('input', function() { freteValor = parseFloat(this.value) || 0; saveFormData(); });
+    document.getElementById('freteGratis').addEventListener('change', function() {
+      freteGratis = this.checked;
+      if (freteGratis) { document.getElementById('descontoFreteValor').value = ''; descontoFreteValor = 0; }
+      updateProductsSummary(); saveFormData();
+    });
+    document.getElementById('descontoFreteValor').addEventListener('input', function() {
+      descontoFreteValor = parseFloat(this.value) || 0;
+      if (descontoFreteValor > 0) { document.getElementById('freteGratis').checked = false; freteGratis = false; }
+      updateProductsSummary(); saveFormData();
+    });
+    document.getElementById('addCustomTaxYes').addEventListener('change', () => { addCustomTax = true; updateTaxaPersonalizadaSection(); saveFormData(); });
+    document.getElementById('addCustomTaxNo').addEventListener('change', () => { addCustomTax = false; updateTaxaPersonalizadaSection(); saveFormData(); });
+    document.getElementById('taxaPersonalizadaDescricao').addEventListener('input', function() { taxaPersonalizadaDescricao = removeSpaces(this.value); saveFormData(); });
+    document.getElementById('taxaPersonalizadaValor').addEventListener('input', function() { taxaPersonalizadaValor = parseFloat(this.value) || 0; saveFormData(); });
+
+    document.getElementById('addProductBtn').addEventListener('click', addProductRow);
+    document.getElementById('clearAllBtn').addEventListener('click', clearAllData);
+    document.getElementById('generateLinkBtn').addEventListener('click', generateClientLink);
+    document.getElementById('copyLinkBtn').addEventListener('click', () => copyToClipboard(document.getElementById('generatedLink').textContent, '✅ Link copiado!'));
+
+    document.querySelectorAll('#productRow1 input').forEach(inp => {
+      inp.addEventListener('input', () => { updateProductsSummary(); clearTimeout(saveTimeout); saveTimeout = setTimeout(saveFormData, SAVE_DELAY); });
+    });
+
+    document.getElementById('vendorPrevMonth').addEventListener('click', () => {
+      vendorCalMonth--;
+      if (vendorCalMonth < 0) { vendorCalMonth = 11; vendorCalYear--; }
+      renderVendorCalendar();
+    });
+    document.getElementById('vendorNextMonth').addEventListener('click', () => {
+      vendorCalMonth++;
+      if (vendorCalMonth > 11) { vendorCalMonth = 0; vendorCalYear++; }
+      renderVendorCalendar();
+    });
+  }
+
+  // Cliente
+  document.getElementById('prevMonth').addEventListener('click', () => {
+    currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    renderCalendar(currentMonth, currentYear);
+  });
+  document.getElementById('nextMonth').addEventListener('click', () => {
+    currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    renderCalendar(currentMonth, currentYear);
+  });
+  document.getElementById('resetCalendarBtn').addEventListener('click', resetCalendar);
+
+  document.querySelectorAll('input[name="deliveryType"]').forEach(r => {
+    r.addEventListener('change', function() {
+      currentDeliveryType = this.value;
+      if (currentDeliveryType === 'pickup') {
+        isOtherCity = false;
+        calculatedShipping = 0;
+        // Se horário noturno (deliveryOnly) estava selecionado, limpa
+        if (selectedDate) {
+          const info = getDayScheduleInfo(selectedDate, 'pickup');
+          const stillValid = info.routesForDeliveryType.some(rt => `${rt.start}-${rt.end}` === selectedTime);
+          if (!stillValid) { selectedTime = null; selectedTimeLabel = null; nightFeeAmount = 0; }
+        }
+      }
+      updateCityDisplay();
+      updatePaymentMethodVisibility();
+    });
+  });
+
+  document.getElementById('deliveryCity').addEventListener('change', function() {
+    selectedCity = this.value;
+    isOtherCity = this.value === 'other';
+    updateCityDisplay();
+  });
+
+  document.querySelectorAll('input[name="paymentMethod"]').forEach(r => {
+    r.addEventListener('change', updatePaymentMethodExtras);
+  });
+
+  document.querySelectorAll('input[name="sendCard"]').forEach(r => {
+    r.addEventListener('change', function() {
+      document.getElementById('cardMessageSection').classList.toggle('hidden', this.value !== 'yes');
+    });
+  });
+
+  document.getElementById('applyCupomRevisaoBtn').addEventListener('click', applyCouponFromRevisao);
+});
+</script>
+</body>
+</html>
