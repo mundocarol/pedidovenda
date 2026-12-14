@@ -19,6 +19,10 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const OP_SUPABASE_URL = 'https://cwtinzjbjffilxuglufw.supabase.co';
 const OP_SUPABASE_KEY = 'sb_publishable_dRtQpDoA5HPPPCpIEzpL5w_NEk3z-G_';
 const supabaseOperacao = window.supabase.createClient(OP_SUPABASE_URL, OP_SUPABASE_KEY);
+  // SUPABASE MONTE SUA CESTA — SOMENTE BAIXA DE ESTOQUE AO FINALIZAR PEDIDO
+const MC_SUPABASE_URL = 'https://whjjiqaovwwrtkwfrxhi.supabase.co';
+const MC_SUPABASE_KEY = 'sb_publishable_Bl1MrK7ALx_DhzjqOTs6xw_mlEWfuQd';
+const supabaseMonteCesta = window.supabase.createClient(MC_SUPABASE_URL, MC_SUPABASE_KEY);
 </script>
 <style>
 :root{--primary:#d63384;--primary-dark:#c22574;--secondary:#6c757d;--success:#28a745;--warning:#ffc107;--danger:#dc3545;--light:#f8f9fa;--dark:#343a40;--border:#dee2e6;--gray:#6c757d;--bg-light:#f8f9fa;--whatsapp:#25D366;--discount:#20c997;}
@@ -588,6 +592,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;c
         <p>Gostaria de Enviar um Cartão? (Sem custo adicional)</p>
         <div class="radio-option"><input type="radio" name="sendCard" value="yes" id="sendCardYes"><label for="sendCardYes">Sim, quero enviar um cartão</label></div>
         <div class="radio-option"><input type="radio" name="sendCard" value="no" id="sendCardNo"><label for="sendCardNo">Não, não quero cartão</label></div>
+        <div class="radio-option hidden" id="sendCardLaterOption"><input type="radio" name="sendCard" value="whatsapp_later" id="sendCardLater"><label for="sendCardLater">Enviar textos / personalização dos cartões posteriormente pelo WhatsApp (ideal para mensagens individuais por colaborador)</label></div>
       </div>
       <div class="error-text" id="errorSendCard"></div>
 
@@ -890,22 +895,10 @@ const CASH_DISCOUNT_PERCENTAGE = 5;      // 5% OFF em Dinheiro (apenas Retirada 
 const CASH_SIGNAL_PERCENTAGE = 30;       // 30% de sinal obrigatório via PIX
 const TAXA_JUROS_CARTAO = 0.0239;        // 2,39% a.m. (2x a 12x)
 
-let HOLIDAY_DEFAULT_FEE = 0.00;
-let HOLIDAY_FEE_DELIVERY_ONLY = true;
-let agendaCutoffMinutes = 30;
-let agendaHolidayCloseTime = '14:30';
-let agendaWeekdays = {
-  '0': { name: 'Domingo', open: false, closeTime: '14:30', routeGroup: 'sundayUnlocked' },
-  '1': { name: 'Segunda-feira', open: true, closeTime: '14:30', routeGroup: 'mondaySaturdayHoliday' },
-  '2': { name: 'Terça-feira', open: true, closeTime: '18:00', routeGroup: 'tuesdayToFriday' },
-  '3': { name: 'Quarta-feira', open: true, closeTime: '18:00', routeGroup: 'tuesdayToFriday' },
-  '4': { name: 'Quinta-feira', open: true, closeTime: '18:00', routeGroup: 'tuesdayToFriday' },
-  '5': { name: 'Sexta-feira', open: true, closeTime: '18:00', routeGroup: 'tuesdayToFriday' },
-  '6': { name: 'Sábado', open: true, closeTime: '14:30', routeGroup: 'mondaySaturdayHoliday' }
-};
-let agendaDayOverrides = {};
+const HOLIDAY_DEFAULT_FEE = 0.00;
+const HOLIDAY_FEE_DELIVERY_ONLY = true;
 
-let HOLIDAYS = {
+const HOLIDAYS = {
   '2026-12-08': { descricao: 'Feriado (Imaculada Conceição)',      fee: 0.00 },
   '2027-02-09': { descricao: 'Feriado (Carnaval)',                 fee: 0.00 },
   '2027-03-26': { descricao: 'Feriado (Sexta-feira Santa)',        fee: 0.00 },
@@ -921,16 +914,20 @@ let HOLIDAYS = {
   '2027-12-08': { descricao: 'Feriado (Imaculada Conceição)',      fee: 0.00 }
 };
 
-let SPECIAL_DATES = {
+const SPECIAL_DATES = {
   '2026-12-25': {
     descricao: 'Natal',
     fee: 0.00,
-    horarios: [{ start: '09:00', end: '12:00', label: '09:00 às 12:00' }]
+    horarios: [
+      { start: '09:00', end: '12:00', label: '09:00 às 12:00' }
+    ]
   },
   '2027-01-01': {
     descricao: 'Ano Novo',
     fee: 0.00,
-    horarios: [{ start: '09:00', end: '12:00', label: '09:00 às 12:00' }]
+    horarios: [
+      { start: '09:00', end: '12:00', label: '09:00 às 12:00' }
+    ]
   },
   '2027-06-12': {
     descricao: 'Dia dos Namorados',
@@ -941,14 +938,19 @@ let SPECIAL_DATES = {
       { start: '15:30', end: '19:00', label: '15:30 às 19:00' }
     ]
   },
-  '2027-12-25': {
-    descricao: 'Natal 2027',
+  '2026-12-13': {
+    descricao: '',
     fee: 0.00,
-    horarios: [{ start: '09:00', end: '12:00', label: '09:00 às 12:00' }]
+    horarios: [
+      { start: '14:30', end: '16:30', label: '14:30 às 16:30' },
+    { start: '15:30', end: '17:30', label: '15:30 às 17:30' },
+    { start: '17:00', end: '19:00', label: '17:00 às 19:00' },
+    { start: '19:30', end: '21:30', nightFee: true, fee: 29.90, deliveryOnly: true, cutoffHour: 18, cutoffMinute: 0 }
+    ]
   }
 };
 
-let ROUTE_TIMES = {
+const ROUTE_TIMES = {
   tuesdayToFriday: [
     { start: '07:30', end: '10:30', label: '07:30 às 10:30' },
     { start: '08:30', end: '11:00', label: '08:30 às 11:00' },
@@ -972,34 +974,25 @@ let ROUTE_TIMES = {
 
 const formatarTaxaBR = (valor) => Number(valor || 0).toFixed(2).replace('.', ',');
 
-function normalizeRouteLabels() {
-  const fmtSlot = (slot, mode) => {
+ROUTE_TIMES.tuesdayToFriday.forEach(slot => {
+  if (slot.nightFee !== undefined) {
     const taxa = Number(slot.fee || 0);
-    if (mode === 'night' || slot.nightFee) {
-      slot.nightFee = taxa > 0;
-      slot.label = taxa > 0
-        ? `${slot.start} às ${slot.end} (adicional R$ ${formatarTaxaBR(taxa)} noturna${slot.deliveryOnly ? ' - frete exclusivo' : ''})`
-        : `${slot.start} às ${slot.end}${slot.deliveryOnly ? ' (frete exclusivo)' : ''}`;
-    } else if (mode === 'sunday' || slot.sundayFee) {
-      slot.sundayFee = taxa > 0;
-      slot.label = taxa > 0
-        ? `${slot.start} às ${slot.end} (taxa adicional R$ ${formatarTaxaBR(taxa)})`
-        : `${slot.start} às ${slot.end}`;
-    } else {
-      slot.label = taxa > 0
-        ? `${slot.start} às ${slot.end} (adicional R$ ${formatarTaxaBR(taxa)}${slot.deliveryOnly ? ' - frete exclusivo' : ''})`
-        : `${slot.start} às ${slot.end}${slot.deliveryOnly ? ' (frete exclusivo)' : ''}`;
-    }
-    if (slot.cutoffHour === '' || slot.cutoffHour === null) delete slot.cutoffHour;
-    if (slot.cutoffMinute === '' || slot.cutoffMinute === null) delete slot.cutoffMinute;
-  };
-  (ROUTE_TIMES.tuesdayToFriday || []).forEach(s => fmtSlot(s, s.nightFee ? 'night' : 'std'));
-  (ROUTE_TIMES.mondaySaturdayHoliday || []).forEach(s => fmtSlot(s, 'std'));
-  (ROUTE_TIMES.sundayUnlocked || []).forEach(s => fmtSlot(s, 'sunday'));
-  Object.values(SPECIAL_DATES || {}).forEach(sp => (sp.horarios || []).forEach(s => fmtSlot(s, 'std')));
-  Object.values(agendaDayOverrides || {}).forEach(ov => (ov.customSlots || []).forEach(s => fmtSlot(s, 'std')));
-}
-normalizeRouteLabels();
+    slot.nightFee = taxa > 0;
+    slot.label = taxa > 0
+      ? `${slot.start} às ${slot.end} (adicional R$ ${formatarTaxaBR(taxa)} noturna${slot.deliveryOnly ? ' - frete exclusivo' : ''})`
+      : `${slot.start} às ${slot.end}${slot.deliveryOnly ? ' (frete exclusivo)' : ''}`;
+  }
+});
+
+ROUTE_TIMES.sundayUnlocked.forEach(slot => {
+  if (slot.sundayFee !== undefined) {
+    const taxa = Number(slot.fee || 0);
+    slot.sundayFee = taxa > 0;
+    slot.label = taxa > 0
+      ? `${slot.start} às ${slot.end} (taxa adicional R$ ${formatarTaxaBR(taxa)})`
+      : `${slot.start} às ${slot.end}`;
+  }
+});
 
 const coupons = {
   'ATIVAR1301': { type: 'percentage', value: 7, description: '7% de desconto nos produtos', minPurchase: 0, maxDiscount: 100, validUntil: '2026-12-31', limit: 1, unlimited: false },
@@ -1009,7 +1002,7 @@ const coupons = {
   'DESCONTOFRETE20': { type: 'shipping_discount', value: 20, description: 'R$ 20,00 de desconto no frete', validUntil: '2027-12-31', limit: 1, unlimited: false }
 };
 
-let shippingRates = {
+const shippingRates = {
   'Belo Horizonte': [{ min: 1, max: 120.00, cost: 17.90 }, { min: 120.01, max: 179.89, cost: 14.90 }, { min: 179.90, max: 99999, cost: 0.00 }],
   'Betim': [{ min: 1, max: 120.00, cost: 69.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }],
   'Contagem': [{ min: 1, max: 120.00, cost: 29.90 }, { min: 120.01, max: 179.89, cost: 24.90 }, { min: 179.90, max: 99999, cost: 19.90 }],
@@ -1019,9 +1012,9 @@ let shippingRates = {
   'Santa Luzia': [{ min: 1, max: 120.00, cost: 49.90 }, { min: 120.01, max: 179.89, cost: 44.90 }, { min: 179.90, max: 99999, cost: 39.90 }],
   'Vespasiano': [{ min: 1, max: 120.00, cost: 49.90 }, { min: 120.01, max: 179.89, cost: 44.90 }, { min: 179.90, max: 99999, cost: 39.90 }],
   'Lagoa Santa': [{ min: 1, max: 120.00, cost: 59.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }],
-  'Nova Lima': [{ min: 1, max: 120.00, cost: 59.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }],
-  'Nova Lima (Vila da Serra)': [{ min: 1, max: 120.00, cost: 59.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }]
+  'Nova Lima': [{ min: 1, max: 120.00, cost: 59.90 }, { min: 120.01, max: 179.89, cost: 54.90 }, { min: 179.90, max: 99999, cost: 44.90 }]
 };
+
 // ============================================================
 // ESTADO DO SISTEMA
 // ============================================================
@@ -1049,6 +1042,8 @@ let addCustomTax = false, taxaPersonalizadaDescricao = '', taxaPersonalizadaValo
 let prazoMinimo = 0;
 let freteGratis = false, descontoFreteValor = 0;
 let precisaTroco = false;
+  let isFromMonteCesta = false, isCorpOrder = false, corpKitsCount = 1;
+let preselectedCityParam = '', mcStockParam = '', blockSpecialDatesFlag = false;
 
 let saveTimeout = null;
 const SAVE_DELAY = 1200;
@@ -1062,127 +1057,18 @@ let lastPagarmeError = '';
 let statusPollInterval = null;
 
 // ============================================================
-// PONTE AGENDA + CORTE AUTOMÁTICO (-30 MIN) + ONLINE/OFFLINE
+// CONTROLE ONLINE / OFFLINE EM TEMPO REAL (NOVO SUPABASE)
 // ============================================================
-function getStoreCloseTimeForDate(date) {
-  const ds = formatDateForComparison(date);
-  const dow = date.getDay();
-  const ov = (agendaDayOverrides && agendaDayOverrides[ds]) || null;
-  if (ov && ov.closeTime) return ov.closeTime;
-  if (SPECIAL_DATES[ds] && SPECIAL_DATES[ds].closeTime) return SPECIAL_DATES[ds].closeTime;
-  if (!SPECIAL_DATES[ds] && HOLIDAYS[ds]) return agendaHolidayCloseTime || '14:30';
-  const wd = agendaWeekdays && agendaWeekdays[String(dow)];
-  return (wd && wd.closeTime) ? wd.closeTime : ((dow === 0 || dow === 1 || dow === 6) ? '14:30' : '18:00');
-}
-
-function isClosedByCutoffNow(date) {
-  const now = new Date();
-  const isToday = date.getDate() === now.getDate() && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
-  if (!isToday) return false;
-  const closeStr = getStoreCloseTimeForDate(date);
-  if (!closeStr || !/^\d{2}:\d{2}$/.test(closeStr)) return false;
-  const [ch, cm] = closeStr.split(':').map(Number);
-  const cutoffMins = (ch * 60 + cm) - (Number(agendaCutoffMinutes) || 30);
-  const nowMins = now.getHours() * 60 + now.getMinutes();
-  return nowMins >= cutoffMins;
-}
-
 function isLojaOfflineParaData(date) {
-  if (!date) return false;
-  if (lojaOfflineData && formatDateForComparison(date) === lojaOfflineData) return true;
-  if (isClosedByCutoffNow(date)) return true;
-  return false;
+  if (!date || !lojaOfflineData) return false;
+  return formatDateForComparison(date) === lojaOfflineData;
 }
 
 function updateLojaOfflineBanner() {
   const banner = document.getElementById('lojaOfflineBanner');
   if (!banner) return;
-  const today = new Date();
-  const closed = isLojaOfflineParaData(today);
-  banner.classList.toggle('hidden', !closed);
-  if (closed && isClosedByCutoffNow(today)) {
-    const closeStr = getStoreCloseTimeForDate(today);
-    const p = banner.querySelector('p');
-    if (p) p.textContent = `A loja já encerrou os pedidos para entrega ou retirada na data de hoje (corte automático ${agendaCutoffMinutes} min antes do fechamento às ${closeStr}). Escolha a partir do próximo dia disponível.`;
-  }
-}
-
-function populateDeliveryCitySelect() {
-  const sel = document.getElementById('deliveryCity');
-  if (!sel) return;
-  const currentVal = sel.value || selectedCity || '';
-  const cities = Object.keys(shippingRates || {});
-  let html = '<option value="">Selecione sua cidade</option>';
-  cities.forEach(c => {
-    html += `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
-  });
-  html += '<option value="other" id="otherCityOption">Outra Localidade ou Cidade</option>';
-  sel.innerHTML = html;
-  if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
-    sel.value = currentVal;
-  }
-  const otherOpt = document.getElementById('otherCityOption');
-  if (otherOpt && isFromLink && !allowOtherCity) otherOpt.style.display = 'none';
-}
-
-function applyAgendaConfig(d) {
-  if (!d || typeof d !== 'object') return;
-  if (d.cutoffMinutesBeforeClose !== undefined) agendaCutoffMinutes = Number(d.cutoffMinutesBeforeClose);
-  if (d.holidayDefaultFee !== undefined) HOLIDAY_DEFAULT_FEE = Number(d.holidayDefaultFee) || 0;
-  if (d.holidayFeeDeliveryOnly !== undefined) HOLIDAY_FEE_DELIVERY_ONLY = !!d.holidayFeeDeliveryOnly;
-  if (d.holidayCloseTime) agendaHolidayCloseTime = d.holidayCloseTime;
-  if (d.weekdays) agendaWeekdays = d.weekdays;
-  if (d.routeTimes) ROUTE_TIMES = JSON.parse(JSON.stringify(d.routeTimes));
-  if (d.holidays) HOLIDAYS = JSON.parse(JSON.stringify(d.holidays));
-  if (d.specialDates) SPECIAL_DATES = JSON.parse(JSON.stringify(d.specialDates));
-  if (d.dayOverrides) agendaDayOverrides = JSON.parse(JSON.stringify(d.dayOverrides));
-  if (d.shippingRates) shippingRates = JSON.parse(JSON.stringify(d.shippingRates));
-  normalizeRouteLabels();
-}
-
-async function fetchAgendaConfig() {
-  try {
-    const { data, error } = await supabaseOperacao
-      .from('agenda_config')
-      .select('dados')
-      .eq('id', 1)
-      .maybeSingle();
-    if (!error && data && data.dados) {
-      applyAgendaConfig(data.dados);
-    }
-  } catch (e) {
-    console.warn('Aviso ao carregar agenda_config:', e);
-  }
-}
-
-function initAgendaConfigRealtime() {
-  try {
-    supabaseOperacao
-      .channel('pedidovenda-agenda-config')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'agenda_config' }, payload => {
-        if (payload.new && payload.new.dados) {
-          applyAgendaConfig(payload.new.dados);
-          populateDeliveryCitySelect();
-          if (selectedCity && selectedCity !== 'other' && currentDeliveryType === 'delivery') calculateShipping();
-          if (selectedDate && !isOtherCity) {
-            const chk = isDayCompletelyUnavailableForCustomer(selectedDate);
-            if (chk.unavailable) {
-              selectedDate = null; selectedTime = null; selectedTimeLabel = null; nightFeeAmount = 0;
-              const to = document.getElementById('timeOptions');
-              if (to) to.classList.add('hidden');
-              showToast('⚠️ A agenda dessa data foi atualizada. Selecione outra opção.', 'warning');
-            } else {
-              selectDate(selectedDate);
-            }
-          }
-          renderCalendar(currentMonth, currentYear);
-          if (!isFromLink) renderVendorCalendar();
-        }
-      })
-      .subscribe();
-  } catch (e) {
-    console.warn('Realtime agenda_config não iniciado:', e);
-  }
+  const todayStr = formatDateForComparison(new Date());
+  banner.classList.toggle('hidden', lojaOfflineData !== todayStr);
 }
 
 async function fetchLojaStatusOperacao() {
@@ -1231,6 +1117,7 @@ function initLojaStatusRealtime() {
     console.warn('Realtime loja_status não iniciado:', e);
   }
 }
+
 // ============================================================
 // UTILITÁRIOS
 // ============================================================
@@ -1344,7 +1231,7 @@ function gerarPixCopiaCola(chave, nome, cidade, valor, descricao) {
 }
 
 // ============================================================
-// REGRAS DE CALENDÁRIO E HORÁRIOS (COM PONTE AGENDA_CONFIG)
+// REGRAS DE CALENDÁRIO E HORÁRIOS
 // ============================================================
 function getDayScheduleInfo(date, deliveryTypeForCheck = 'delivery') {
   const ds = formatDateForComparison(date);
@@ -1352,50 +1239,42 @@ function getDayScheduleInfo(date, deliveryTypeForCheck = 'delivery') {
   const isSpecial = !!SPECIAL_DATES[ds];
   const isHoliday = !isSpecial && !!HOLIDAYS[ds];
   const isSunday = dow === 0;
-  const ov = (agendaDayOverrides && agendaDayOverrides[ds]) || {};
-  const wd = (agendaWeekdays && agendaWeekdays[String(dow)]) || { open: dow !== 0, routeGroup: (dow === 1 || dow === 6) ? 'mondaySaturdayHoliday' : 'tuesdayToFriday' };
-
-  const isSundayUnlocked = isSunday && (!!ov.unlockSunday || vendorUnlockedSundays.has(ds) || !!wd.open);
-  const isWeekdayClosed = !isSunday && !isSpecial && !isHoliday && wd.open === false && !ov.forceOpen;
-  const isVendorBlockedDay = vendorBlockedDays.has(ds) || !!ov.closed || isWeekdayClosed;
+  const isSundayUnlocked = isSunday && vendorUnlockedSundays.has(ds);
+  const isVendorBlockedDay = vendorBlockedDays.has(ds);
 
   let baseRoutes = [];
   let typeLabel = 'Dia útil';
   let holidayFee = 0;
 
-  if (Array.isArray(ov.customSlots) && ov.customSlots.length > 0) {
-    baseRoutes = ov.customSlots;
-    typeLabel = isSpecial ? (SPECIAL_DATES[ds].descricao || 'Data Especial') : (isHoliday ? HOLIDAYS[ds].descricao : 'Horário Especial');
-    if (isSpecial) holidayFee = SPECIAL_DATES[ds].fee !== undefined ? Number(SPECIAL_DATES[ds].fee) : HOLIDAY_DEFAULT_FEE;
-    else if (isHoliday) holidayFee = HOLIDAYS[ds].fee !== undefined ? Number(HOLIDAYS[ds].fee) : HOLIDAY_DEFAULT_FEE;
-  } else if (isSpecial) {
+  if (isSpecial) {
     baseRoutes = SPECIAL_DATES[ds].horarios || [];
     typeLabel = SPECIAL_DATES[ds].descricao || 'Data Especial';
     holidayFee = SPECIAL_DATES[ds].fee !== undefined ? Number(SPECIAL_DATES[ds].fee) : HOLIDAY_DEFAULT_FEE;
   } else if (isSunday) {
     if (isSundayUnlocked) {
-      baseRoutes = ROUTE_TIMES.sundayUnlocked || [];
+      baseRoutes = ROUTE_TIMES.sundayUnlocked;
       typeLabel = 'Domingo (Liberado)';
     } else {
       baseRoutes = [];
       typeLabel = 'Domingo (Sem entregas)';
     }
   } else if (isHoliday) {
-    baseRoutes = ROUTE_TIMES.mondaySaturdayHoliday || [];
+    baseRoutes = ROUTE_TIMES.mondaySaturdayHoliday;
     typeLabel = HOLIDAYS[ds].descricao || 'Feriado';
     holidayFee = HOLIDAYS[ds].fee !== undefined ? Number(HOLIDAYS[ds].fee) : HOLIDAY_DEFAULT_FEE;
+  } else if (dow === 1 || dow === 6) {
+    baseRoutes = ROUTE_TIMES.mondaySaturdayHoliday;
+    typeLabel = dow === 6 ? 'Sábado' : 'Segunda-feira';
   } else {
-    baseRoutes = (ROUTE_TIMES[wd.routeGroup]) || (dow === 1 || dow === 6 ? ROUTE_TIMES.mondaySaturdayHoliday : ROUTE_TIMES.tuesdayToFriday) || [];
-    typeLabel = wd.name || 'Dia útil';
+    baseRoutes = ROUTE_TIMES.tuesdayToFriday;
+    typeLabel = 'Terça a Sexta';
   }
 
-  const slotStates = ov.slotStates || {};
-  const activeRoutes = baseRoutes.filter(r => !r.paused && slotStates[r.start] !== 'pausado');
-  const routesForDeliveryType = activeRoutes.filter(r => !(deliveryTypeForCheck === 'pickup' && r.deliveryOnly));
+  const routesForDeliveryType = baseRoutes.filter(r => !(deliveryTypeForCheck === 'pickup' && r.deliveryOnly));
 
   return {
     dateStr: ds, isSpecial, isHoliday, isSunday, isSundayUnlocked, isVendorBlockedDay,
-    typeLabel, holidayFee, allRoutes: activeRoutes, routesForDeliveryType
+    typeLabel, holidayFee, allRoutes: baseRoutes, routesForDeliveryType
   };
 }
 
@@ -1403,24 +1282,16 @@ function isRouteClosedByTimeNow(route, date) {
   const now = new Date();
   const isToday = date.getDate() === now.getDate() && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
   if (!isToday) return false;
-  if (isClosedByCutoffNow(date)) return true;
   const currentMins = now.getHours() * 60 + now.getMinutes();
-  if (route.cutoffHour !== undefined && route.cutoffHour !== '') {
-    return currentMins >= (Number(route.cutoffHour) * 60 + (Number(route.cutoffMinute) || 0));
+  if (route.cutoffHour !== undefined) {
+    return currentMins >= (route.cutoffHour * 60 + (route.cutoffMinute || 0));
   }
   const [sh, sm] = route.start.split(':').map(Number);
   return ((sh * 60 + sm) - currentMins) < 30;
 }
 
 function getBlockedSlotsSetForDate(ds) {
-  const combined = new Set(vendorBlockedSlots[ds] instanceof Set ? vendorBlockedSlots[ds] : []);
-  const ov = agendaDayOverrides && agendaDayOverrides[ds];
-  if (ov && ov.slotStates) {
-    Object.entries(ov.slotStates).forEach(([start, st]) => {
-      if (st === 'lotado') combined.add(start);
-    });
-  }
-  return combined;
+  return vendorBlockedSlots[ds] instanceof Set ? vendorBlockedSlots[ds] : new Set();
 }
 
 function isDayCompletelyUnavailableForCustomer(date) {
@@ -1432,12 +1303,12 @@ function isDayCompletelyUnavailableForCustomer(date) {
 
   if (date < today || date < minDate) return { unavailable: true, reason: 'past_or_min' };
 
-  // TRAVA DE LOJA OFFLINE OU CORTE AUTOMÁTICO (-30 MIN ANTES DE FECHAR)
+  // TRAVA DE LOJA OFFLINE PARA A DATA
   if (isLojaOfflineParaData(date)) return { unavailable: true, reason: 'store_offline' };
 
   const dType = currentDeliveryType || 'delivery';
   const info = getDayScheduleInfo(date, dType);
-
+if (blockSpecialDatesFlag && info.isSpecial) return { unavailable: true, reason: 'special_blocked' };
   if (info.isSunday && !info.isSpecial && !info.isSundayUnlocked) return { unavailable: true, reason: 'sunday' };
   if (info.isVendorBlockedDay) return { unavailable: true, reason: 'vendor_blocked' };
 
@@ -1446,6 +1317,7 @@ function isDayCompletelyUnavailableForCustomer(date) {
   if (availableNow.length === 0) return { unavailable: true, reason: 'no_slots' };
   return { unavailable: false, reason: '' };
 }
+
 // ============================================================
 // CODIFICAÇÃO DOS BLOQUEIOS NO LINK (&blk=...)
 // ============================================================
@@ -1777,6 +1649,12 @@ async function checkIfFromLink() {
   const freteGratisData = urlParams.get('fg');
   const descontoFreteData = urlParams.get('df');
   const blkData = urlParams.get('blk');
+  const mcData = urlParams.get('mc');
+const corpData = urlParams.get('corp');
+const kitsData = urlParams.get('kits');
+const ctData = urlParams.get('ct');
+const estData = urlParams.get('est');
+const bdeData = urlParams.get('bde');
 
   if (productsData && linkId) {
     isFromLink = true;
@@ -1831,6 +1709,12 @@ async function checkIfFromLink() {
       if (freteGratisData === '1') freteGratis = true;
       if (descontoFreteData) descontoFreteValor = parseFloat(descontoFreteData) || 0;
       if (blkData) decodeVendorBlocks(blkData);
+      if (mcData === '1') isFromMonteCesta = true;
+if (corpData === '1') isCorpOrder = true;
+if (kitsData) corpKitsCount = parseInt(kitsData, 10) || 1;
+if (ctData) preselectedCityParam = decodeURIComponent(ctData);
+if (estData) mcStockParam = decodeURIComponent(estData);
+if (bdeData === '1') blockSpecialDatesFlag = true;
 
       if (otherCityData === '1') {
         allowOtherCity = true;
@@ -1918,7 +1802,28 @@ function setupFromLink() {
 
   const otherCityOption = document.getElementById('otherCityOption');
   if (otherCityOption && !allowOtherCity) otherCityOption.style.display = 'none';
-
+if (isCorpOrder) {
+    const laterOpt = document.getElementById('sendCardLaterOption');
+    if (laterOpt) laterOpt.classList.remove('hidden');
+  }
+  if (preselectedCityParam && !localStorage.getItem(`mundoCarol_link_${linkId}`)) {
+    if (preselectedCityParam === 'Retirada na Loja - São Geraldo BH') {
+      const pk = document.getElementById('pickup');
+      if (pk) { pk.checked = true; currentDeliveryType = 'pickup'; }
+    } else {
+      const dl = document.getElementById('delivery');
+      const citySel = document.getElementById('deliveryCity');
+      if (dl && citySel) {
+        dl.checked = true;
+        currentDeliveryType = 'delivery';
+        citySel.value = preselectedCityParam;
+        selectedCity = preselectedCityParam;
+        isOtherCity = false;
+      }
+    }
+    updateCityDisplay();
+    updatePaymentMethodVisibility();
+  }
   setupLinkAutoSave();
 }
 
@@ -2406,9 +2311,12 @@ function renderCalendar(month, year) {
     dayEl.textContent = day;
 
     if (check.unavailable) {
-      if (check.reason === 'vendor_blocked' || check.reason === 'sunday' || check.reason === 'store_offline') {
-        dayEl.classList.add('no-delivery', 'disabled');
-      } else {
+     if (check.reason === 'vendor_blocked' || check.reason === 'sunday' || check.reason === 'store_offline' || check.reason === 'special_blocked') {
+  dayEl.classList.add('no-delivery', 'disabled');
+} else {
+  dayEl.classList.add('disabled');
+}
+if (check.reason === 'special_blocked') dayEl.title = 'Um dos itens do kit não está disponível em datas comemorativas';
         dayEl.classList.add('disabled');
       }
       if (check.reason === 'store_offline') dayEl.title = 'Agendamentos encerrados para esta data';
@@ -2512,7 +2420,7 @@ function selectDate(date) {
           el.classList.add('selected');
           selectedTime = this.value;
           selectedTimeLabel = route.label;
-          nightFeeAmount = (route.nightFee || route.sundayFee || Number(route.fee || 0) > 0) ? Number(route.fee || 0) : 0;
+          nightFeeAmount = (route.nightFee || route.sundayFee) ? (route.fee || 29.90) : 0;
           saveLinkFormData();
           if (document.getElementById('page6').classList.contains('active')) updateReviewData();
         });
@@ -2772,6 +2680,9 @@ function updateReviewData() {
   const sendCard = document.querySelector('input[name="sendCard"]:checked')?.value;
   if (sendCard === 'yes') {
     html += `<div class="review-item"><div class="review-label">Cartão</div><div class="review-value">${escapeHtml(document.getElementById('cardMessage').value.substring(0, 60))}...</div></div>`;
+    else if (sendCard === 'whatsapp_later') {
+    html += `<div class="review-item"><div class="review-label">Cartão</div><div class="review-value">Textos/personalizações serão enviados pelo WhatsApp</div></div>`;
+  }
   }
   reviewDiv.innerHTML = html;
 
@@ -2922,7 +2833,14 @@ function prepareExcelData() {
     kitsCount += p.quantity;
     productDetails.push(`${p.quantity}x ${p.code || ''} ${p.name}`);
   });
-  const productsDescription = `(${kitsCount} Kits ${products.map(p => `${p.quantity}x${p.code}`).join(' ')}) - ${productDetails.join(' / ')}`;
+ const physicalItems = products.filter(p => String(p.code || '').trim() !== '300');
+  const firstBaseLabel = physicalItems[0] ? `${physicalItems[0].quantity}x ${physicalItems[0].name}` : 'Kit Personalizado';
+  const extraCount = Math.max(0, physicalItems.length - 1);
+  const productsDescription = isFromMonteCesta
+    ? `${isCorpOrder ? `[CORP ${corpKitsCount} KITS] ` : '[MONTE CESTA] '}${firstBaseLabel}${extraCount > 0 ? ` + ${extraCount} itens` : ''} (${physicalItems.map(p => `${p.quantity}x${p.code || ''}`).join(' ')})`
+    : `(${kitsCount} Kits ${products.map(p => `${p.quantit
+                                                 
+                                                 y}x${p.code}`).join(' ')}) - ${productDetails.join(' / ')}`;
 
   let streetNumber = '', complement = '', neighborhood = '', city = '', reference = '', cep = '';
   if (currentDeliveryType === 'delivery') {
@@ -2988,8 +2906,14 @@ function prepareExcelData() {
   data[14] = reference;
   data[15] = deliveryDate;
   data[16] = selectedTimeLabel || '';
-  data[17] = sendCard === 'yes' ? 'Sim' : 'Não';
-  data[18] = cardMessage.replace(/\n/g, ' ');
+  data[17] = sendCard === 'yes' ? 'Sim' : (sendCard === 'whatsapp_later' ? 'Enviar WhatsApp' : 'Não');
+  data[18] = sendCard === 'whatsapp_later' ? 'Cliente enviará os textos/personalizações pelo WhatsApp' : cardMessage.replace(/\n/g, ' ');
+  if (isFromMonteCesta) {
+    const linhasColV = physicalItems.map(p => `${p.quantity}x ${p.name}${p.code ? ' (Cod' + p.code + ')' : ''}`);
+    data[21] = linhasColV.length <= 30
+      ? linhasColV.join('\n')
+      : [...linhasColV.slice(0, 29), `+ ${linhasColV.length - 29} outros itens (ver pedido)`].join('\n');
+  }
   data[32] = paymentText;
   data[46] = foundUs;
   data[48] = isPedidoAnonimo ? 'ANONIMO' : 'Sim';
@@ -3185,6 +3109,22 @@ async function realizarTentativaEnvio() {
       dadosParaEnvio = prepareExcelData();
       await enviarDadosParaPlanilha(dadosParaEnvio);
       planilhaJaEnviada = true;
+      if (isFromMonteCesta && mcStockParam && typeof supabaseMonteCesta !== 'undefined') {
+      try {
+        const itensBaixa = mcStockParam.split(',').map(pair => {
+          const [pid, qty] = pair.split(':');
+          return { produto_id: Number(pid), quantidade: parseInt(qty, 10) || 0 };
+        }).filter(x => x.produto_id > 0 && x.quantidade > 0);
+        if (itensBaixa.length > 0) {
+          await supabaseMonteCesta.rpc('baixar_estoque_pedido', {
+            p_numero_pedido: String(orderNumber),
+            p_itens: itensBaixa
+          });
+        }
+      } catch (errEst) {
+        console.warn('Aviso baixa estoque Monte sua Cesta:', errEst);
+      }
+    }
     }
 
     if (supabaseJaSalvo) {
@@ -3454,12 +3394,9 @@ function mostrarFallbackWhatsApp(erroDetalhe = '') {
 // EVENT LISTENERS INICIAIS
 // ============================================================
 document.addEventListener('DOMContentLoaded', async function() {
-  await Promise.all([fetchLojaStatusOperacao(), fetchAgendaConfig()]);
+  await fetchLojaStatusOperacao();
   initLojaStatusRealtime();
-  initAgendaConfigRealtime();
-  populateDeliveryCitySelect();
   await checkIfFromLink();
-  populateDeliveryCitySelect();
   renderCalendar(currentMonth, currentYear);
   if (!isFromLink) renderVendorCalendar();
   updateProductsSummary();
