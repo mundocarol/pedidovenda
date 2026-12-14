@@ -2311,14 +2311,12 @@ function renderCalendar(month, year) {
     dayEl.textContent = day;
 
     if (check.unavailable) {
-     if (check.reason === 'vendor_blocked' || check.reason === 'sunday' || check.reason === 'store_offline' || check.reason === 'special_blocked') {
-  dayEl.classList.add('no-delivery', 'disabled');
-} else {
-  dayEl.classList.add('disabled');
-}
-if (check.reason === 'special_blocked') dayEl.title = 'Um dos itens do kit não está disponível em datas comemorativas';
+      if (check.reason === 'vendor_blocked' || check.reason === 'sunday' || check.reason === 'store_offline' || check.reason === 'special_blocked') {
+        dayEl.classList.add('no-delivery', 'disabled');
+      } else {
         dayEl.classList.add('disabled');
       }
+      if (check.reason === 'special_blocked') dayEl.title = 'Um dos itens do kit não está disponível em datas comemorativas';
       if (check.reason === 'store_offline') dayEl.title = 'Agendamentos encerrados para esta data';
       else if (check.reason === 'past_or_min' && prazoMinimo > 0) dayEl.title = `Prazo mínimo: ${prazoMinimo} dia(s)`;
     } else {
@@ -2680,9 +2678,8 @@ function updateReviewData() {
   const sendCard = document.querySelector('input[name="sendCard"]:checked')?.value;
   if (sendCard === 'yes') {
     html += `<div class="review-item"><div class="review-label">Cartão</div><div class="review-value">${escapeHtml(document.getElementById('cardMessage').value.substring(0, 60))}...</div></div>`;
-    else if (sendCard === 'whatsapp_later') {
+  } else if (sendCard === 'whatsapp_later') {
     html += `<div class="review-item"><div class="review-label">Cartão</div><div class="review-value">Textos/personalizações serão enviados pelo WhatsApp</div></div>`;
-  }
   }
   reviewDiv.innerHTML = html;
 
@@ -2838,9 +2835,7 @@ function prepareExcelData() {
   const extraCount = Math.max(0, physicalItems.length - 1);
   const productsDescription = isFromMonteCesta
     ? `${isCorpOrder ? `[CORP ${corpKitsCount} KITS] ` : '[MONTE CESTA] '}${firstBaseLabel}${extraCount > 0 ? ` + ${extraCount} itens` : ''} (${physicalItems.map(p => `${p.quantity}x${p.code || ''}`).join(' ')})`
-    : `(${kitsCount} Kits ${products.map(p => `${p.quantit
-                                                 
-                                                 y}x${p.code}`).join(' ')}) - ${productDetails.join(' / ')}`;
+   : `(${kitsCount} Kits ${products.map(p => `${p.quantity}x${p.code}`).join(' ')}) - ${productDetails.join(' / ')}`;
 
   let streetNumber = '', complement = '', neighborhood = '', city = '', reference = '', cep = '';
   if (currentDeliveryType === 'delivery') {
