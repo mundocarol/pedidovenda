@@ -276,6 +276,10 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;c
     <h1><i class="fas fa-calendar-alt"></i> Agendamento Mundo Carol</h1>
   </div>
 
+<div id="mcWelcomeBanner" class="alert alert-success hidden" style="text-align:center;font-size:15px;font-weight:600;border-left:4px solid #28a745;margin:12px 0;">
+    🎉 Prontinho! Já montamos a seleção do seu kit, agora vamos agendar a sua entrega ok? Rápido e fácil!
+  </div>
+  
   <div id="productsSummary" class="products-summary">
     <h3><i class="fas fa-box"></i> Produtos do Pedido</h3>
     <div id="productsList" class="products-list"></div>
@@ -1044,6 +1048,8 @@ let freteGratis = false, descontoFreteValor = 0;
 let precisaTroco = false;
   let isFromMonteCesta = false, isCorpOrder = false, corpKitsCount = 1;
 let preselectedCityParam = '', mcStockParam = '', blockSpecialDatesFlag = false;
+  let mcItensParam = '', mcBaseName = '', mcItemsCount = 0;
+let preselectedDateParam = '', preselectedHourParam = '';
 
 let saveTimeout = null;
 const SAVE_DELAY = 1200;
@@ -1655,6 +1661,11 @@ const kitsData = urlParams.get('kits');
 const ctData = urlParams.get('ct');
 const estData = urlParams.get('est');
 const bdeData = urlParams.get('bde');
+  const itensData = urlParams.get('itens');
+const kbaseData = urlParams.get('kbase');
+const kqData = urlParams.get('kq');
+const dtData = urlParams.get('dt');
+const hrData = urlParams.get('hr');
 
   if (productsData && linkId) {
     isFromLink = true;
@@ -1715,6 +1726,11 @@ if (kitsData) corpKitsCount = parseInt(kitsData, 10) || 1;
 if (ctData) preselectedCityParam = decodeURIComponent(ctData);
 if (estData) mcStockParam = decodeURIComponent(estData);
 if (bdeData === '1') blockSpecialDatesFlag = true;
+      if (itensData) mcItensParam = decodeURIComponent(itensData);
+if (kbaseData) mcBaseName = decodeURIComponent(kbaseData);
+if (kqData) mcItemsCount = parseInt(kqData, 10) || 0;
+if (dtData) preselectedDateParam = decodeURIComponent(dtData);
+if (hrData) preselectedHourParam = decodeURIComponent(hrData);
 
       if (otherCityData === '1') {
         allowOtherCity = true;
@@ -1802,7 +1818,12 @@ function setupFromLink() {
 
   const otherCityOption = document.getElementById('otherCityOption');
   if (otherCityOption && !allowOtherCity) otherCityOption.style.display = 'none';
-if (isCorpOrder) {
+if (isFromMonteCesta) {
+    const wb = document.getElementById('mcWelcomeBanner');
+    if (wb) wb.classList.remove('hidden');
+  }
+  
+  if (isCorpOrder) {
     const laterOpt = document.getElementById('sendCardLaterOption');
     if (laterOpt) laterOpt.classList.remove('hidden');
   }
@@ -1823,6 +1844,19 @@ if (isCorpOrder) {
     }
     updateCityDisplay();
     updatePaymentMethodVisibility();
+   if (preselectedDateParam) {
+      const dtObj = parseYMD(preselectedDateParam);
+      if (!isDayCompletelyUnavailableForCustomer(dtObj).unavailable) {
+        selectDate(dtObj);
+        if (preselectedHourParam) {
+          const hrRadio = document.querySelector(`input[name="deliveryTime"][value="${preselectedHourParam}"]`);
+          if (hrRadio && !hrRadio.disabled) {
+            hrRadio.checked = true;
+            hrRadio.dispatchEvent(new Event('change'));
+          }
+        }
+      }
+    } 
   }
   setupLinkAutoSave();
 }
@@ -2830,12 +2864,12 @@ function prepareExcelData() {
     kitsCount += p.quantity;
     productDetails.push(`${p.quantity}x ${p.code || ''} ${p.name}`);
   });
- const physicalItems = products.filter(p => String(p.code || '').trim() !== '300');
-  const firstBaseLabel = physicalItems[0] ? `${physicalItems[0].quantity}x ${physicalItems[0].name}` : 'Kit Personalizado';
-  const extraCount = Math.max(0, physicalItems.length - 1);
+const physicalItems = products.filter(p => String(p.code || '').trim() !== '300');
+  const firstBaseLabel = mcBaseName || (physicalItems[0] ? `${physicalItems[0].quantity}x ${physicalItems[0].name}` : 'Kit Personalizado');
+  const extraCount = mcItemsCount > 0 ? mcItemsCount : Math.max(0, physicalItems.length - 1);
   const productsDescription = isFromMonteCesta
-    ? `${isCorpOrder ? `[CORP ${corpKitsCount} KITS] ` : '[MONTE CESTA] '}${firstBaseLabel}${extraCount > 0 ? ` + ${extraCount} itens` : ''} (${physicalItems.map(p => `${p.quantity}x${p.code || ''}`).join(' ')})`
-   : `(${kitsCount} Kits ${products.map(p => `${p.quantity}x${p.code}`).join(' ')}) - ${productDetails.join(' / ')}`;
+    ? `${isCorpOrder ? `[CORP ${corpKitsCount} KITS] ` : '[MONTE CESTA] '}${firstBaseLabel}${extraCount > 0 ? ` + ${extraCount} itens` : ''}`
+    : `(${kitsCount} Kits ${products.map(p => `${p.quantity}x${p.code}`).join(' ')}) - ${productDetails.join(' / ')}`;
 
   let streetNumber = '', complement = '', neighborhood = '', city = '', reference = '', cep = '';
   if (currentDeliveryType === 'delivery') {
@@ -2904,7 +2938,9 @@ function prepareExcelData() {
   data[17] = sendCard === 'yes' ? 'Sim' : (sendCard === 'whatsapp_later' ? 'Enviar WhatsApp' : 'Não');
   data[18] = sendCard === 'whatsapp_later' ? 'Cliente enviará os textos/personalizações pelo WhatsApp' : cardMessage.replace(/\n/g, ' ');
   if (isFromMonteCesta) {
-    const linhasColV = physicalItems.map(p => `${p.quantity}x ${p.name}${p.code ? ' (Cod' + p.code + ')' : ''}`);
+   const linhasColV = (mcItensParam && mcItensParam.trim())
+      ? mcItensParam.split('\n').map(s => s.trim()).filter(Boolean)
+      : physicalItems.map(p => `${p.quantity}x ${p.name}${p.code ? ' (Cod' + p.code + ')' : ''}`);
     data[21] = linhasColV.length <= 30
       ? linhasColV.join('\n')
       : [...linhasColV.slice(0, 29), `+ ${linhasColV.length - 29} outros itens (ver pedido)`].join('\n');
@@ -2962,7 +2998,7 @@ async function enviarEmailBackupAutomatico() {
       cidade_entrega: currentDeliveryType === 'pickup' ? 'Retirada Loja' : (isOtherCity ? document.getElementById('otherCityName').value : selectedCity),
       data_agendamento: selectedDate ? selectedDate.toLocaleDateString('pt-BR') : 'A combinar',
       horario_agendamento: selectedTimeLabel || 'A definir',
-      produtos_texto_simples: products.map(p => `${p.quantity}x ${p.code} ${p.name}`).join(' / '),
+     produtos_texto_simples: (isFromMonteCesta && mcItensParam) ? mcItensParam.replace(/\n/g, ' / ') : products.map(p => `${p.quantity}x ${p.code} ${p.name}`).join(' / '),
       metodo_pagamento: disc.paymentMethod === 'cashPickup' ? 'Dinheiro Retirada (30% PIX + 70% Dinheiro)' : (disc.paymentMethod === 'creditCard' ? `Cartão Pagar.me (${generatedPaymentLink || 'Pendente'})` : 'PIX'),
       valor_total: formatBRL(finalTotal)
     };
@@ -3104,20 +3140,22 @@ async function realizarTentativaEnvio() {
       dadosParaEnvio = prepareExcelData();
       await enviarDadosParaPlanilha(dadosParaEnvio);
       planilhaJaEnviada = true;
-      if (isFromMonteCesta && mcStockParam && typeof supabaseMonteCesta !== 'undefined') {
+      if (isFromMonteCesta && typeof supabaseMonteCesta !== 'undefined') {
       try {
-        const itensBaixa = mcStockParam.split(',').map(pair => {
-          const [pid, qty] = pair.split(':');
-          return { produto_id: Number(pid), quantidade: parseInt(qty, 10) || 0 };
-        }).filter(x => x.produto_id > 0 && x.quantidade > 0);
-        if (itensBaixa.length > 0) {
-          await supabaseMonteCesta.rpc('baixar_estoque_pedido', {
-            p_numero_pedido: String(orderNumber),
-            p_itens: itensBaixa
-          });
-        }
+        const itensBaixa = mcStockParam
+          ? mcStockParam.split(',').map(pair => {
+              const [pid, qty] = pair.split(':');
+              return { produto_id: Number(pid), quantidade: parseInt(qty, 10) || 0 };
+            }).filter(x => x.produto_id > 0 && x.quantidade > 0)
+          : [];
+        await supabaseMonteCesta.rpc('baixar_estoque_pedido', {
+          p_numero_pedido: String(orderNumber),
+          p_itens: itensBaixa,
+          p_resumo_itens: mcItensParam || '',
+          p_cliente_nome: document.getElementById('buyerName')?.value || ''
+        });
       } catch (errEst) {
-        console.warn('Aviso baixa estoque Monte sua Cesta:', errEst);
+        console.warn('Aviso registro/baixa Monte sua Cesta:', errEst);
       }
     }
     }
