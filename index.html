@@ -843,36 +843,54 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;c
       </div>
 
       <div class="payment-details">
-        <div class="payment-option-header" id="cardLinkArea">
-          <h3><i class="fas fa-credit-card"></i> Link Seguro Pagar.me (Cartão até 12x)</h3>
-          <p style="font-size:13px;color:#155724;margin-bottom:12px;">Clique no botão verde abaixo para abrir o pagamento com cartão:</p>
-          <button type="button" class="btn btn-success" id="openPagarmeLinkBtn" style="font-size:17px;padding:15px;margin-bottom:10px;">
-            <i class="fas fa-external-link-alt"></i> Abrir Link de Pagamento Agora
-          </button>
-          <div style="background:white;border:1px dashed #86efac;border-radius:8px;padding:8px;display:flex;gap:8px;align-items:center;">
-            <input type="text" id="pagarmeLinkText" readonly style="border:none;background:transparent;width:100%;font-size:12px;color:#333;outline:none;">
-            <button type="button" class="btn btn-primary btn-small" id="copyPagarmeLinkBtn"><i class="fas fa-copy"></i> Copiar</button>
-          </div>
-        </div>
+       <div class="payment-option-header" id="cardLinkArea">
+       <h3><i class="fas fa-credit-card"></i> Link Seguro Pagar.me (Cartão até 12x)</h3>
+       <p style="font-size:13px;color:#155724;margin-bottom:12px;">Clique no botão verde abaixo para abrir o pagamento com cartão:</p>
+       <button type="button" class="btn btn-success" id="openPagarmeLinkBtn" style="font-size:17px;padding:15px;margin-bottom:10px;">
+         <i class="fas fa-external-link-alt"></i> Abrir Link de Pagamento Agora
+       </button>
+       <div style="background:white;border:1px dashed #86efac;border-radius:8px;padding:8px;display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+         <input type="text" id="pagarmeLinkText" readonly style="border:none;background:transparent;width:100%;font-size:12px;color:#333;outline:none;">
+         <button type="button" class="btn btn-primary btn-small" id="copyPagarmeLinkBtn"><i class="fas fa-copy"></i> Copiar</button>
+       </div>
+       <div style="background:white;border:1px solid #c3e6cb;border-radius:8px;padding:10px;text-align:center;">
+         <div style="font-size:12.5px;color:#155724;margin-bottom:8px;">
+           ✅ <strong>Seu pedido já está salvo com segurança!</strong> Se o link expirar ou tiver qualquer dificuldade para pagar:
+         </div>
+         <button type="button" class="whatsapp-discreto" id="whatsappCardIssueBtn" style="margin:0 auto;width:100%;">
+           <i class="fab fa-whatsapp"></i> Não consegui pagar / Avisar atendente
+         </button>
+       </div>
+     </div>
 
-        <div id="cardLinkFallbackArea" class="alert alert-warning hidden" style="text-align:left;">
-          <p style="margin-bottom:8px;"><strong>⚠️ Não foi possível gerar o link do cartão automaticamente.</strong></p>
-          <p id="retryPagarmeErrorText" style="font-size:12px;color:#721c24;background:#f8d7da;padding:8px;border-radius:6px;margin-bottom:10px;"></p>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="retryCardDoc" style="font-size:12px;">CPF ou CNPJ:</label>
-              <input type="text" id="retryCardDoc" class="form-control" style="padding:8px;font-size:14px;" oninput="aplicarMascaraDoc(this)">
-            </div>
-            <div class="form-group">
-              <label for="retryCardEmail" style="font-size:12px;">E-mail:</label>
-              <input type="email" id="retryCardEmail" class="form-control" style="padding:8px;font-size:14px;">
-            </div>
-          </div>
-          <button type="button" class="btn btn-primary" id="btnRetryPagarmeLink" style="margin-bottom:10px;">
-            <i class="fas fa-sync-alt"></i> Gerar Link de Pagamento Agora
-          </button>
-          <button type="button" class="whatsapp-discreto" id="whatsappCardBtn"><i class="fab fa-whatsapp"></i> Solicitar Link pelo WhatsApp</button>
-        </div>
+     <div id="cardLinkFallbackArea" class="alert alert-info hidden" style="text-align:left;background:#f0fdf4;border:2px solid #86efac;color:#14532d;">
+       <p style="margin-bottom:6px;font-size:15px;"><strong>✅ Fique tranquilo! Seu pedido já está salvo no nosso sistema.</strong></p>
+       <p style="margin-bottom:10px;font-size:13px;line-height:1.45;">
+         Você <strong>não precisa preencher nada novamente</strong>. Não conseguimos gerar o link do cartão automaticamente agora, mas <strong>um atendente entrará em contato com você no horário comercial</strong> para enviar o link e finalizar!
+       </p>
+       <p id="retryPagarmeErrorText" style="font-size:11.5px;color:#666;background:#fff;padding:7px 9px;border-radius:6px;border:1px solid #dee2e6;margin-bottom:12px;"></p>
+
+       <button type="button" class="btn btn-success" id="whatsappCardBtn" style="margin-bottom:12px;background:var(--whatsapp);">
+         <i class="fab fa-whatsapp"></i> Avisar Atendente no WhatsApp que Não Consegui Pagar
+       </button>
+
+       <details style="background:white;padding:10px;border-radius:8px;border:1px solid #dee2e6;">
+         <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--primary);">🔄 Ou tentar gerar um novo link agora</summary>
+         <div class="form-row" style="margin-top:10px;">iniciarMonitoramentoStatusPago(activeId, d);
+           <div class="form-group">
+             <label for="retryCardDoc" style="font-size:12px;">CPF ou CNPJ:</label>
+             <input type="text" id="retryCardDoc" class="form-control" style="padding:8px;font-size:14px;" oninput="aplicarMascaraDoc(this)">
+           </div>
+           <div class="form-group">
+             <label for="retryCardEmail" style="font-size:12px;">E-mail:</label>
+             <input type="email" id="retryCardEmail" class="form-control" style="padding:8px;font-size:14px;">
+           </div>
+         </div>
+         <button type="button" class="btn btn-primary" id="btnRetryPagarmeLink">
+           <i class="fas fa-sync-alt"></i> Tentar Gerar Link Novamente
+         </button>
+       </details>
+     </div>
 
         <div id="paymentSummaryCard" class="info-card">
           <h3><i class="fas fa-file-invoice-dollar"></i> Resumo do Pedido</h3>
@@ -1053,7 +1071,7 @@ let preselectedDateParam = '', preselectedHourParam = '';
 
 let saveTimeout = null;
 const SAVE_DELAY = 1200;
-let contadorInterval = null, tempoRestante = 15, tentativaAtual = 1, maxTentativas = 2;
+let contadorInterval = null, tempoRestante = 30, tentativaAtual = 1, maxTentativas = 2;
 let dadosParaEnvio = null;
 let generatedPaymentLink = '';
 let generatedPixCopiaCola = '';
@@ -1771,19 +1789,26 @@ function decodeTaxaData(encodedData) {
 function encodeFreteData() { return encodeURIComponent(JSON.stringify({ t: freteTipo, p: fretePrazo, v: freteValor })); }
 function encodeTaxaData() { return encodeURIComponent(JSON.stringify({ d: taxaPersonalizadaDescricao, v: taxaPersonalizadaValor })); }
 
+function safeDecode(str) {
+  try { return decodeURIComponent(str || ''); }
+  catch (e) { return String(str || ''); }
+}
+  
 function decodeProductsFromLink(encodedData) {
   const products = [];
-  encodedData.split('-').forEach(part => {
+  String(encodedData || '').split('-').forEach(part => {
     const [qStr, code, encName, pStr] = part.split('|');
     const quantity = parseInt(qStr, 10);
-    const name = decodeURIComponent(encName || '');
+    const name = safeDecode(encName || '');
     const price = parseFloat(pStr);
     if (quantity && name && !isNaN(price)) {
-      products.push({ quantity, code: decodeURIComponent(code || ''), name, price, total: quantity * price });
+      products.push({ quantity, code: safeDecode(code || ''), name, price, total: quantity * price });
     }
   });
   return products;
 }
+
+  
 function encodeProductsForLink(products) {
   return products.map(p => `${p.quantity}|${sanitizeForLink(p.code || '')}|${sanitizeForLink(p.name)}|${p.price.toFixed(2)}`).join('-');
 }
@@ -2779,7 +2804,7 @@ function buildEnderecoPagarmeObj() {
 }
 
 async function invokePagarmeLink({ pedidoId, activeLinkId, nome, email, doc, tel, endereco, total }) {
-  const { data, error } = await supabaseClient.functions.invoke('criar-link-mundo-carol', {
+  const invokePromise = supabaseClient.functions.invoke('criar-link-mundo-carol', {
     body: {
       pedidoId,
       linkId: activeLinkId,
@@ -2793,6 +2818,10 @@ async function invokePagarmeLink({ pedidoId, activeLinkId, nome, email, doc, tel
       metodosPagamento: ['credit_card']
     }
   });
+  const timeoutPromise = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('Demora temporária ao gerar o link. Seu pedido já foi salvo!')), 12000)
+  );
+  const { data, error } = await Promise.race([invokePromise, timeoutPromise]);
   if (error) throw new Error(error.message || 'Erro ao chamar Supabase');
   const link = data && (data.paymentLink || data.url);
   if (!link) throw new Error((data && data.error) || 'Link de pagamento não retornado pela Pagar.me.');
@@ -3043,7 +3072,7 @@ async function iniciarProcessoEnvio() {
   supabaseJaSalvo = false;
   isSubmitting = true;
   tentativaAtual = 1;
-  tempoRestante = 15;
+  tempoRestante = 30;
 
   mostrarPaginaEnvio();
   iniciarContadorRegressivo();
@@ -3064,7 +3093,7 @@ function mostrarPaginaEnvio() {
 
 function iniciarContadorRegressivo() {
   if (contadorInterval) clearInterval(contadorInterval);
-  tempoRestante = 15;
+  tempoRestante = 30;
   document.getElementById('contadorNumero').textContent = tempoRestante;
   contadorInterval = setInterval(() => {
     tempoRestante--;
@@ -3314,6 +3343,15 @@ function mostrarPedidoConfirmadoPersistente(d) {
       document.getElementById('pagarmeLinkText').value = d.paymentLink;
       document.getElementById('openPagarmeLinkBtn').onclick = () => window.open(d.paymentLink, '_blank');
       document.getElementById('copyPagarmeLinkBtn').onclick = () => copyToClipboard(d.paymentLink, '✅ Link de pagamento copiado!');
+     
+      const issueBtn = document.getElementById('whatsappCardIssueBtn');
+   if (issueBtn) {
+     issueBtn.onclick = () => {
+       const msg = `Olá! Meu Pedido *#${d.orderNumber}* (${d.buyerName}) no valor de ${formatBRL(d.finalTotal)} já está salvo, mas tive dificuldade / o link do cartão expirou. Pode me ajudar a finalizar o pagamento?`;
+       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+     };
+   }
+      
       iniciarMonitoramentoStatusPago(activeId, d);
     } else {
       paidBanner.classList.add('hidden');
