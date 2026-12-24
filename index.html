@@ -926,6 +926,15 @@ let CLOSED_DAYS = {
 let GLOBAL_SUNDAY_ENABLED = false;
 let GLOBAL_UNLOCKED_SUNDAYS = new Set();
 let GLOBAL_BLOCKED_SLOTS = {};
+let GLOBAL_CUTOFF_RULES = {
+  weekdayCutoffEnabled: true,
+  weekdayCutoff: '17:00',
+  saturdayCutoffEnabled: true,
+  saturdayCutoff: '12:00',
+  saturdayCloseSameDay: true,
+  sundayCutoffEnabled: true,
+  sundaySaturdayCutoff: '12:00'
+};
 
 let HOLIDAYS = {
   '2026-12-08': { descricao: 'Feriado (Imaculada Conceição)',      fee: 0.00 },
@@ -1170,6 +1179,18 @@ function applyRemoteAgendaConfig(cfg) {
   GLOBAL_UNLOCKED_SUNDAYS = new Set(Array.isArray(cfg.unlockedSundays) ? cfg.unlockedSundays : []);
   GLOBAL_BLOCKED_SLOTS = (cfg.blockedSlots && typeof cfg.blockedSlots === 'object') ? cfg.blockedSlots : {};
 
+  if (cfg.li && typeof cfg.li === 'object') {
+    GLOBAL_CUTOFF_RULES = {
+      weekdayCutoffEnabled: cfg.li.weekdayCutoffEnabled !== undefined ? !!cfg.li.weekdayCutoffEnabled : true,
+      weekdayCutoff: cfg.li.weekdayCutoff || '17:00',
+      saturdayCutoffEnabled: cfg.li.saturdayCutoffEnabled !== undefined ? !!cfg.li.saturdayCutoffEnabled : true,
+      saturdayCutoff: cfg.li.saturdayCutoff || '12:00',
+      saturdayCloseSameDay: cfg.li.saturdayCloseSameDay !== undefined ? !!cfg.li.saturdayCloseSameDay : true,
+      sundayCutoffEnabled: cfg.li.sundayCutoffEnabled !== undefined ? !!cfg.li.sundayCutoffEnabled : true,
+      sundaySaturdayCutoff: cfg.li.sundaySaturdayCutoff || '12:00'
+    };
+  }
+
   CLOSED_DAYS = {};
   (cfg.closedDays || []).forEach(c => {
     if (c && c.date) CLOSED_DAYS[c.date] = c.reason || 'Dia Fechado';
@@ -1238,13 +1259,14 @@ function applyRemoteAgendaConfig(cfg) {
       const startSel = selectedTime.split('-')[0];
       const blockedSet = getBlockedSlotsSetForDate(ds);
       const info = getDayScheduleInfo(selectedDate, currentDeliveryType || 'delivery');
-      const stillExists = info.routesForDeliveryType.some(r => r.start === startSel);
-      if (blockedSet.has(startSel) || !stillExists) {
+      const idxSel = info.routesForDeliveryType.findIndex(r => r.start === startSel);
+      const closedByTime = idxSel >= 0 && isRouteClosedByTimeNow(info.routesForDeliveryType[idxSel], selectedDate, idxSel);
+      if (blockedSet.has(startSel) || idxSel < 0 || closedByTime) {
         selectedTime = null;
         selectedTimeLabel = null;
         nightFeeAmount = 0;
         selectDate(selectedDate);
-        showToast('⚠️ Este horário acabou de lotar! Por favor, selecione outro horário disponível.', 'warning');
+        showToast('⚠️ Este horário acabou de lotar ou encerrou! Por favor, selecione outro horário disponível.', 'warning');
       }
     }
   }
@@ -1450,16 +1472,106 @@ function getDayScheduleInfo(date, deliveryTypeForCheck = 'delivery') {
   };
 }
 
-function isRouteClosedByTimeNow(route, date) {
+function parseHHMMToMins(hhmm) {
+  const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+  return (h * 60) + (m || 0);
+}
+
+function isSundayBlockedByCutoff(date) {
+  if (!GLOBAL_CUTOFF_RULES.sundayCutoffEnabled) return false;
   const now = new Date();
-  const isToday = date.getDate() === now.getDate() && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
-  if (!isToday) return false;
-  const currentMins = now.getHours() * 60 + now.getMinutes();
-  if (route.cutoffHour !== undefined) {
-    return currentMins >= (route.cutoffHour * 60 + (route.cutoffMinute || 0));
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const nowDow = now.getDay();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+
+  if (nowDow === 6 && nowMins >= parseHHMMToMins(GLOBAL_CUTOFF_RULES.sundaySaturdayCutoff)) {
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    if (target.getTime() === tomorrow.getTime()) return true;
   }
-  const [sh, sm] = route.start.split(':').map(Number);
-  return ((sh * 60 + sm) - currentMins) < 30;
+  if (nowDow === 0 && target.getTime() === today.getTime()) {
+    return true;
+  }
+  return false;
+}
+
+function isBaseDayActiveForCutoff(date, deliveryTypeForCheck) {
+  const info = getDayScheduleInfo(date, deliveryTypeForCheck);
+  if (blockSpecialDatesFlag && info.isSpecial) return false;
+  if (info.isSunday && !info.isSpecial && !info.isSundayUnlocked) return false;
+  if (info.isVendorBlockedDay) return false;
+  if (isLojaOfflineParaData(date)) return false;
+  if (info.isSunday && !info.isSpecial && isSundayBlockedByCutoff(date)) return false;
+
+  const blockedSet = getBlockedSlotsSetForDate(info.dateStr);
+  return info.routesForDeliveryType.some(r => !blockedSet.has(r.start));
+}
+
+function getNextActiveDateAfter(baseDate, deliveryTypeForCheck) {
+  const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+  for (let i = 1; i <= 30; i++) {
+    const cand = new Date(d);
+    cand.setDate(d.getDate() + i);
+    if (isBaseDayActiveForCutoff(cand, deliveryTypeForCheck)) return cand;
+  }
+  return null;
+}
+
+function isRouteClosedByTimeNow(route, date, routeIndex = -1) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const isToday = target.getTime() === today.getTime();
+  const nowDow = now.getDay();
+  const currentMins = now.getHours() * 60 + now.getMinutes();
+  const dType = currentDeliveryType || 'delivery';
+
+  if (isToday) {
+    if (nowDow === 6 && GLOBAL_CUTOFF_RULES.saturdayCutoffEnabled && GLOBAL_CUTOFF_RULES.saturdayCloseSameDay) {
+      if (currentMins >= parseHHMMToMins(GLOBAL_CUTOFF_RULES.saturdayCutoff)) return true;
+    }
+    if (nowDow === 0 && isSundayBlockedByCutoff(target)) {
+      return true;
+    }
+    if (route.cutoffHour !== undefined) {
+      return currentMins >= (route.cutoffHour * 60 + (route.cutoffMinute || 0));
+    }
+    const [sh, sm] = route.start.split(':').map(Number);
+    return ((sh * 60 + sm) - currentMins) < 30;
+  }
+
+  if (target.getDay() === 0 && isSundayBlockedByCutoff(target)) {
+    return true;
+  }
+
+  if (routeIndex === 0 && target > today) {
+    if (nowDow >= 1 && nowDow <= 5 && GLOBAL_CUTOFF_RULES.weekdayCutoffEnabled) {
+      if (currentMins >= parseHHMMToMins(GLOBAL_CUTOFF_RULES.weekdayCutoff)) {
+        const nextActive = getNextActiveDateAfter(today, dType);
+        if (nextActive && target.getTime() === nextActive.getTime()) return true;
+      }
+    }
+    if (nowDow === 6 && GLOBAL_CUTOFF_RULES.saturdayCutoffEnabled) {
+      if (currentMins >= parseHHMMToMins(GLOBAL_CUTOFF_RULES.saturdayCutoff)) {
+        const nextActive = getNextActiveDateAfter(today, dType);
+        if (nextActive && target.getTime() === nextActive.getTime()) return true;
+      }
+    }
+    if (nowDow === 0) {
+      const todaySunInfo = getDayScheduleInfo(today, dType);
+      const sundayOpenNow = (todaySunInfo.isSundayUnlocked || todaySunInfo.isSpecial) && !isSundayBlockedByCutoff(today) && !todaySunInfo.isVendorBlockedDay;
+      if (!sundayOpenNow && GLOBAL_CUTOFF_RULES.saturdayCutoffEnabled) {
+        const nextActive = getNextActiveDateAfter(today, dType);
+        if (nextActive && target.getTime() === nextActive.getTime()) return true;
+      } else if (sundayOpenNow && GLOBAL_CUTOFF_RULES.weekdayCutoffEnabled && currentMins >= parseHHMMToMins(GLOBAL_CUTOFF_RULES.weekdayCutoff)) {
+        const nextActive = getNextActiveDateAfter(today, dType);
+        if (nextActive && target.getTime() === nextActive.getTime()) return true;
+      }
+    }
+  }
+
+  return false;
 }
 
 function getBlockedSlotsSetForDate(ds) {
@@ -1486,12 +1598,13 @@ function isDayCompletelyUnavailableForCustomer(date) {
 
   const dType = currentDeliveryType || 'delivery';
   const info = getDayScheduleInfo(date, dType);
-if (blockSpecialDatesFlag && info.isSpecial) return { unavailable: true, reason: 'special_blocked' };
+  if (blockSpecialDatesFlag && info.isSpecial) return { unavailable: true, reason: 'special_blocked' };
   if (info.isSunday && !info.isSpecial && !info.isSundayUnlocked) return { unavailable: true, reason: 'sunday' };
+  if (info.isSunday && !info.isSpecial && isSundayBlockedByCutoff(date)) return { unavailable: true, reason: 'sunday' };
   if (info.isVendorBlockedDay) return { unavailable: true, reason: 'vendor_blocked' };
 
   const blockedSet = getBlockedSlotsSetForDate(info.dateStr);
-  const availableNow = info.routesForDeliveryType.filter(r => !isRouteClosedByTimeNow(r, date) && !blockedSet.has(r.start));
+  const availableNow = info.routesForDeliveryType.filter((r, idx) => !isRouteClosedByTimeNow(r, date, idx) && !blockedSet.has(r.start));
   if (availableNow.length === 0) return { unavailable: true, reason: 'no_slots' };
   return { unavailable: false, reason: '' };
 }
@@ -2589,7 +2702,7 @@ function selectDate(date) {
   }
 
   const blockedSet = getBlockedSlotsSetForDate(info.dateStr);
-  const visibleRoutes = info.routesForDeliveryType.filter(r => !isRouteClosedByTimeNow(r, date));
+  const visibleRoutes = info.routesForDeliveryType.filter((r, idx) => !isRouteClosedByTimeNow(r, date, idx));
 
   if (visibleRoutes.length === 0) {
     const noMsg = document.createElement('div');
