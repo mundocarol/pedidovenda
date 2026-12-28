@@ -4,7 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agendamento - Mundo Carol</title>
+  <!-- Preview Profissional WhatsApp (Open Graph) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mundo Carol">
+<meta property="og:title" content="Agendamento de Pedido - Mundo Carol">
+<meta property="og:description" content="Seu pedido está pronto! Clique aqui para escolher data, horário, endereço e finalizar seu agendamento.">
+<meta property="og:image" content="https://cwtinzjbjffilxuglufw.supabase.co/storage/v1/object/public/imagens-loja/Gemini_Generated_Image_1e75772a3db1d0db.jpeg">
+<meta property="og:image:secure_url" content="https://cwtinzjbjffilxuglufw.supabase.co/storage/v1/object/public/imagens-loja/Gemini_Generated_Image_1e75772a3db1d0db.jpeg">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agendamento de Pedido - Mundo Carol">
+<meta name="twitter:description" content="Seu pedido está pronto! Clique aqui para escolher data, horário, endereço e finalizar seu agendamento.">
+<meta name="twitter:image" content="https://cwtinzjbjffilxuglufw.supabase.co/storage/v1/object/public/imagens-loja/Gemini_Generated_Image_1e75772a3db1d0db.jpeg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>emailjs.init({publicKey:"vyC9S0NouMR6WcLPm",blockHeadless:true,limitRate:{id:'app',throttle:10000}});</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -453,12 +466,16 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;c
 
       <div id="linkGeneratorSection">
         <button type="button" class="btn btn-primary" id="generateLinkBtn">Gerar Link para Cliente</button>
-        <div id="generatedLinkContainer" class="generated-link-container hidden">
-          <h3 class="section-title">Link Gerado:</h3>
+       <div id="generatedLinkContainer" class="generated-link-container hidden">
+          <h3 class="section-title">Link Curto Gerado:</h3>
           <div id="generatedLink" class="generated-link"></div>
-          <button type="button" id="copyLinkBtn" class="btn copy-btn">Copiar Link</button>
-          <div class="compact-info"><p><strong>Instruções:</strong> Envie para seu cliente via WhatsApp.</p></div>
-          <p class="copy-success" id="copySuccess">✅ Link copiado automaticamente!</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+            <button type="button" id="copyWhatsappMsgBtn" class="btn btn-success"><i class="fab fa-whatsapp"></i> Copiar Mensagem Bonita + Link p/ WhatsApp</button>
+            <button type="button" id="sendWhatsappLinkBtn" class="whatsapp-discreto" style="width:100%;margin:0;"><i class="fab fa-whatsapp"></i> Abrir WhatsApp com a Mensagem Pronta</button>
+            <button type="button" id="copyLinkBtn" class="btn copy-btn" style="margin-top:0;"><i class="fas fa-link"></i> Copiar Somente o Link</button>
+          </div>
+          <div class="compact-info"><p><strong>Dica para a foto ir no WhatsApp:</strong> Ao colar a mensagem no WhatsApp, aguarde 1 segundo aparecer o card com a imagem antes de clicar em enviar.</p></div>
+          <p class="copy-success" id="copySuccess">✅ Copiado com sucesso!</p>
         </div>
       </div>
     </div>
@@ -1929,6 +1946,7 @@ function getCashBreakdown() {
 // ============================================================
 async function checkIfFromLink() {
   const urlParams = new URLSearchParams(window.location.search);
+  const shortCode = (urlParams.get('s') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   const productsData = urlParams.get('p');
   linkId = urlParams.get('id');
   const vendedorData = urlParams.get('v');
@@ -1941,21 +1959,60 @@ async function checkIfFromLink() {
   const descontoFreteData = urlParams.get('df');
   const blkData = urlParams.get('blk');
   const mcData = urlParams.get('mc');
-const corpData = urlParams.get('corp');
-const kitsData = urlParams.get('kits');
-const ctData = urlParams.get('ct');
-const estData = urlParams.get('est');
-const bdeData = urlParams.get('bde');
+  const corpData = urlParams.get('corp');
+  const kitsData = urlParams.get('kits');
+  const ctData = urlParams.get('ct');
+  const estData = urlParams.get('est');
+  const bdeData = urlParams.get('bde');
   const itensData = urlParams.get('itens');
-const kbaseData = urlParams.get('kbase');
-const kqData = urlParams.get('kq');
-const dtData = urlParams.get('dt');
-const hrData = urlParams.get('hr');
+  const kbaseData = urlParams.get('kbase');
+  const kqData = urlParams.get('kq');
+  const dtData = urlParams.get('dt');
+  const hrData = urlParams.get('hr');
 
-  if (productsData && linkId) {
+  if (shortCode || (productsData && linkId)) {
     isFromLink = true;
     document.getElementById('page1').classList.remove('active');
     document.getElementById('loadingLinkOverlay').classList.add('active');
+
+    let payloadCurto = null;
+
+    if (shortCode) {
+      try {
+        const { data: linkRow, error: linkErr } = await supabaseOperacao
+          .from('links_agendamento')
+          .select('link_id, payload')
+          .eq('codigo', shortCode)
+          .maybeSingle();
+
+        if (linkErr) {
+          document.getElementById('loadingLinkOverlay').classList.remove('active');
+          const expEl = document.getElementById('expiredMessage');
+          if (expEl) {
+            expEl.innerHTML = `
+              <h2><i class="fas fa-wifi"></i> Oscilação na Conexão</h2>
+              <p>Não foi possível carregar o seu pedido agora por instabilidade na internet.</p>
+              <button type="button" class="btn btn-primary" onclick="location.reload()" style="margin-bottom:10px;"><i class="fas fa-sync-alt"></i> Tentar Novamente</button>
+              <button class="whatsapp-discreto" onclick="contactWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp: (31) 98323-8087</button>`;
+          }
+          showExpiredMessage();
+          return;
+        }
+
+        if (!linkRow || !linkRow.payload) {
+          document.getElementById('loadingLinkOverlay').classList.remove('active');
+          showExpiredMessage();
+          return;
+        }
+
+        linkId = linkRow.link_id;
+        payloadCurto = linkRow.payload;
+      } catch (e) {
+        document.getElementById('loadingLinkOverlay').classList.remove('active');
+        showExpiredMessage();
+        return;
+      }
+    }
 
     try {
       const { data: savedRow, error } = await supabaseClient
@@ -1998,40 +2055,63 @@ const hrData = urlParams.get('hr');
     document.getElementById('page1').classList.add('active');
 
     try {
-      lockedProducts = decodeProductsFromLink(productsData);
-      if (vendedorData) vendedorNome = decodeURIComponent(vendedorData);
-      if (anonimoData === '1') isPedidoAnonimo = true;
-      if (prazoData) prazoMinimo = parseInt(prazoData, 10) || 0;
-      if (freteGratisData === '1') freteGratis = true;
-      if (descontoFreteData) descontoFreteValor = parseFloat(descontoFreteData) || 0;
-      if (blkData) decodeVendorBlocks(blkData);
-      if (mcData === '1') isFromMonteCesta = true;
-if (corpData === '1') isCorpOrder = true;
-if (kitsData) corpKitsCount = parseInt(kitsData, 10) || 1;
-if (ctData) preselectedCityParam = decodeURIComponent(ctData);
-if (estData) mcStockParam = decodeURIComponent(estData);
-if (bdeData === '1') blockSpecialDatesFlag = true;
-      if (itensData) mcItensParam = decodeURIComponent(itensData);
-if (kbaseData) mcBaseName = decodeURIComponent(kbaseData);
-if (kqData) mcItemsCount = parseInt(kqData, 10) || 0;
-if (dtData) preselectedDateParam = decodeURIComponent(dtData);
-if (hrData) preselectedHourParam = decodeURIComponent(hrData);
+      if (payloadCurto) {
+        lockedProducts = (payloadCurto.products || []).map(p => ({
+          quantity: parseInt(p.quantity, 10) || 1,
+          code: p.code || '',
+          name: p.name || '',
+          price: parseFloat(p.price) || 0,
+          total: (parseInt(p.quantity, 10) || 1) * (parseFloat(p.price) || 0)
+        }));
+        vendedorNome = payloadCurto.vendedorNome || '';
+        isPedidoAnonimo = !!payloadCurto.isPedidoAnonimo;
+        allowOtherCity = !!payloadCurto.allowOtherCity;
+        freteTipo = payloadCurto.freteTipo || '';
+        fretePrazo = payloadCurto.fretePrazo || '';
+        freteValor = parseFloat(payloadCurto.freteValor) || 0;
+        addCustomTax = !!payloadCurto.addCustomTax;
+        taxaPersonalizadaDescricao = payloadCurto.taxaPersonalizadaDescricao || '';
+        taxaPersonalizadaValor = parseFloat(payloadCurto.taxaPersonalizadaValor) || 0;
+        prazoMinimo = parseInt(payloadCurto.prazoMinimo, 10) || 0;
+        freteGratis = !!payloadCurto.freteGratis;
+        descontoFreteValor = parseFloat(payloadCurto.descontoFreteValor) || 0;
+        if (payloadCurto.blk) decodeVendorBlocks(payloadCurto.blk);
+      } else {
+        lockedProducts = decodeProductsFromLink(productsData);
+        if (vendedorData) vendedorNome = decodeURIComponent(vendedorData);
+        if (anonimoData === '1') isPedidoAnonimo = true;
+        if (prazoData) prazoMinimo = parseInt(prazoData, 10) || 0;
+        if (freteGratisData === '1') freteGratis = true;
+        if (descontoFreteData) descontoFreteValor = parseFloat(descontoFreteData) || 0;
+        if (blkData) decodeVendorBlocks(blkData);
+        if (mcData === '1') isFromMonteCesta = true;
+        if (corpData === '1') isCorpOrder = true;
+        if (kitsData) corpKitsCount = parseInt(kitsData, 10) || 1;
+        if (ctData) preselectedCityParam = decodeURIComponent(ctData);
+        if (estData) mcStockParam = decodeURIComponent(estData);
+        if (bdeData === '1') blockSpecialDatesFlag = true;
+        if (itensData) mcItensParam = decodeURIComponent(itensData);
+        if (kbaseData) mcBaseName = decodeURIComponent(kbaseData);
+        if (kqData) mcItemsCount = parseInt(kqData, 10) || 0;
+        if (dtData) preselectedDateParam = decodeURIComponent(dtData);
+        if (hrData) preselectedHourParam = decodeURIComponent(hrData);
 
-      if (otherCityData === '1') {
-        allowOtherCity = true;
-        if (freteData) {
-          const freteDecoded = decodeFreteData(freteData);
-          freteTipo = freteDecoded.tipo;
-          fretePrazo = freteDecoded.prazo;
-          freteValor = freteDecoded.valor;
+        if (otherCityData === '1') {
+          allowOtherCity = true;
+          if (freteData) {
+            const freteDecoded = decodeFreteData(freteData);
+            freteTipo = freteDecoded.tipo;
+            fretePrazo = freteDecoded.prazo;
+            freteValor = freteDecoded.valor;
+          }
         }
-      }
-      if (taxaData) {
-        const taxaDecoded = decodeTaxaData(taxaData);
-        if (taxaDecoded.descricao && taxaDecoded.valor > 0) {
-          addCustomTax = true;
-          taxaPersonalizadaDescricao = taxaDecoded.descricao;
-          taxaPersonalizadaValor = taxaDecoded.valor;
+        if (taxaData) {
+          const taxaDecoded = decodeTaxaData(taxaData);
+          if (taxaDecoded.descricao && taxaDecoded.valor > 0) {
+            addCustomTax = true;
+            taxaPersonalizadaDescricao = taxaDecoded.descricao;
+            taxaPersonalizadaValor = taxaDecoded.valor;
+          }
         }
       }
       setupFromLink();
@@ -2556,7 +2636,20 @@ function calculateShipping() {
 // ============================================================
 // GERAR LINK PARA CLIENTE
 // ============================================================
-function generateClientLink() {
+function gerarCodigoCurto(tamanho = 7) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < tamanho; i++) {
+    out += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return out;
+}
+
+function buildWhatsappShareMessage(link) {
+  return `Olá! 😊 Separei o seu pedido da *Mundo Carol* para você finalizar o agendamento.\n\nPor este link você escolhe a data, horário, endereço e forma de pagamento com segurança:\n${link}`;
+}
+
+async function generateClientLink() {
   const { products } = getAllProducts();
   if (!vendedorNome || !vendedorNome.trim()) {
     showToast('Preencha o nome do vendedor antes de gerar o link', 'warning');
@@ -2580,22 +2673,82 @@ function generateClientLink() {
   freteGratis = document.getElementById('freteGratis')?.checked || false;
   descontoFreteValor = parseFloat(document.getElementById('descontoFreteValor')?.value || '0') || 0;
 
+  const btn = document.getElementById('generateLinkBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gerando link curto...';
+
   linkId = Date.now().toString();
   const baseUrl = window.location.origin + window.location.pathname;
-  let clientLink = `${baseUrl}?p=${encodeProductsForLink(products)}&id=${linkId}&v=${sanitizeForLink(vendedorNome)}&a=${isPedidoAnonimo ? '1' : '0'}&oc=${allowOtherCity ? '1' : '0'}&pm=${prazoMinimo}&fg=${freteGratis ? '1' : '0'}&df=${descontoFreteValor}`;
-  if (allowOtherCity) clientLink += `&f=${encodeFreteData()}`;
-  if (addCustomTax) clientLink += `&t=${encodeTaxaData()}`;
-
   const blk = encodeVendorBlocks();
-  if (blk) clientLink += `&blk=${encodeURIComponent(blk)}`;
+
+  const payload = {
+    products,
+    vendedorNome,
+    isPedidoAnonimo,
+    allowOtherCity,
+    freteTipo,
+    fretePrazo,
+    freteValor,
+    addCustomTax,
+    taxaPersonalizadaDescricao,
+    taxaPersonalizadaValor,
+    prazoMinimo,
+    freteGratis,
+    descontoFreteValor,
+    blk
+  };
+
+  let clientLink = '';
+  let usouLinkCurto = false;
+
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    const codigo = gerarCodigoCurto(7);
+    try {
+      const { error } = await supabaseOperacao
+        .from('links_agendamento')
+        .insert([{ codigo, link_id: linkId, payload }]);
+
+      if (!error) {
+        clientLink = `${baseUrl}?s=${codigo}`;
+        usouLinkCurto = true;
+        break;
+      }
+      if (error.code !== '23505') break;
+    } catch (e) {
+      break;
+    }
+  }
+
+  if (!usouLinkCurto) {
+    clientLink = `${baseUrl}?p=${encodeProductsForLink(products)}&id=${linkId}&v=${sanitizeForLink(vendedorNome)}&a=${isPedidoAnonimo ? '1' : '0'}&oc=${allowOtherCity ? '1' : '0'}&pm=${prazoMinimo}&fg=${freteGratis ? '1' : '0'}&df=${descontoFreteValor}`;
+    if (allowOtherCity) clientLink += `&f=${encodeFreteData()}`;
+    if (addCustomTax) clientLink += `&t=${encodeTaxaData()}`;
+    if (blk) clientLink += `&blk=${encodeURIComponent(blk)}`;
+    showToast('⚠️ Instabilidade temporária no encurtador: gerado link completo de segurança.', 'warning');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Gerar Link para Cliente';
 
   document.getElementById('generatedLink').textContent = clientLink;
   document.getElementById('generatedLinkContainer').classList.remove('hidden');
-  copyToClipboard(clientLink, '✅ Link gerado e copiado!');
+
+  const msgPronta = buildWhatsappShareMessage(clientLink);
+  copyToClipboard(msgPronta, usouLinkCurto ? '✅ Mensagem + Link curto copiados!' : '✅ Mensagem + Link copiados!');
+
   const cs = document.getElementById('copySuccess');
-  cs.textContent = '✅ Link copiado automaticamente!';
+  cs.textContent = '✅ Mensagem bonita + Link curto copiados automaticamente!';
   cs.classList.add('show');
   setTimeout(() => cs.classList.remove('show'), 5000);
+
+  const btnWppCopy = document.getElementById('copyWhatsappMsgBtn');
+  const btnWppOpen = document.getElementById('sendWhatsappLinkBtn');
+  if (btnWppCopy) {
+    btnWppCopy.onclick = () => copyToClipboard(buildWhatsappShareMessage(clientLink), '✅ Mensagem + Link copiados para o WhatsApp!');
+  }
+  if (btnWppOpen) {
+    btnWppOpen.onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent(buildWhatsappShareMessage(clientLink))}`, '_blank');
+  }
 }
 
 // ============================================================
