@@ -120,6 +120,10 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;c
 .vendor-slot-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:12px;}
 .vendor-slot-badge.open{background:#d4edda;color:#155724;}
 .vendor-slot-badge.lotado{background:#dc3545;color:white;}
+  .vendor-slot-item.global-blocked{background:#f1f3f5;border-color:#adb5bd;color:#495057;cursor:not-allowed;}
+.vendor-slot-item.time-closed{background:#fff9db;border-color:#ffe066;color:#7c5800;cursor:not-allowed;opacity:0.88;}
+.vendor-slot-badge.global{background:#495057;color:white;}
+.vendor-slot-badge.closed{background:#e67700;color:white;}
 .vendor-blocks-summary{background:white;padding:10px 12px;border-radius:6px;border:1px solid #dee2e6;font-size:12.5px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
 
 /* Horários Cliente */
@@ -436,11 +440,11 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;c
           </div>
           <div id="vendorCalendar" class="calendar"></div>
           <div class="calendar-legend">
-            <span class="legend-item"><span class="legend-dot" style="background:#fff;"></span> Livre</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#fff;"></span> Tudo Livre</span>
             <span class="legend-item"><span class="legend-dot" style="background:#fff3cd;"></span> Feriado</span>
             <span class="legend-item"><span class="legend-dot" style="background:#d4edda;"></span> Data Especial</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#f8d7da;"></span> Bloqueado / Domingo</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#fff8f0;border:2px solid #fd7e14;"></span> Horário(s) Lotado(s)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f8d7da;"></span> Indisponível / Offline / 0 Disp.</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#fff8f0;border:2px solid #fd7e14;"></span> Parcial (ver X DISP)</span>
             <span class="legend-item"><span class="legend-dot" style="background:#e3f2fd;"></span> Domingo Liberado</span>
           </div>
         </div>
@@ -1171,6 +1175,12 @@ function handleLojaOfflineUpdate(novaDataOffline) {
     showToast('⚠️ A loja encerrou os agendamentos para hoje! Selecione outra data no calendário.', 'warning');
   }
   renderCalendar(currentMonth, currentYear);
+  if (!isFromLink && typeof renderVendorCalendar === 'function') {
+    renderVendorCalendar();
+    if (vendorSelectedDateStr && !document.getElementById('vendorDayEditor')?.classList.contains('hidden')) {
+      openVendorDayEditor(vendorSelectedDateStr);
+    }
+  }
 }
 
 function initLojaStatusRealtime() {
@@ -1288,7 +1298,20 @@ function applyRemoteAgendaConfig(cfg) {
   }
 
   if (typeof renderCalendar === 'function') renderCalendar(currentMonth, currentYear);
-  if (typeof renderVendorCalendar === 'function' && !isFromLink) renderVendorCalendar();
+  if (document.getElementById('page3')?.classList.contains('active') && selectedDate && !isOtherCity) {
+    const prevTime = selectedTime;
+    selectDate(selectedDate);
+    if (prevTime) {
+      const r = document.querySelector(`input[name="deliveryTime"][value="${prevTime}"]`);
+      if (r && !r.disabled) { r.checked = true; r.dispatchEvent(new Event('change')); }
+    }
+  }
+  if (!isFromLink && typeof renderVendorCalendar === 'function') {
+    renderVendorCalendar();
+    if (vendorSelectedDateStr && !document.getElementById('vendorDayEditor')?.classList.contains('hidden')) {
+      openVendorDayEditor(vendorSelectedDateStr);
+    }
+  }
   if (selectedCity && selectedCity !== 'other' && currentDeliveryType === 'delivery') calculateShipping();
   if (typeof updatePaymentMethodExtras === 'function') updatePaymentMethodExtras();
   if (document.getElementById('page6')?.classList.contains('active') && typeof updateReviewData === 'function') updateReviewData();
@@ -1534,14 +1557,14 @@ function getNextActiveDateAfter(baseDate, deliveryTypeForCheck) {
   return null;
 }
 
-function isRouteClosedByTimeNow(route, date, routeIndex = -1) {
+function isRouteClosedByTimeNow(route, date, routeIndex = -1, deliveryTypeOverride = null) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const isToday = target.getTime() === today.getTime();
   const nowDow = now.getDay();
   const currentMins = now.getHours() * 60 + now.getMinutes();
-  const dType = currentDeliveryType || 'delivery';
+  const dType = deliveryTypeOverride || currentDeliveryType || 'delivery';
 
   if (isToday) {
     if (nowDow === 6 && GLOBAL_CUTOFF_RULES.saturdayCutoffEnabled && GLOBAL_CUTOFF_RULES.saturdayCloseSameDay) {
@@ -4039,7 +4062,42 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
   });
 
-  document.getElementById('applyCupomRevisaoBtn').addEventListener('click', applyCouponFromRevisao);
+ document.getElementById('applyCupomRevisaoBtn').addEventListener('click', applyCouponFromRevisao);
+
+  const refreshLiveCalendars = () => {
+    if (!isFromLink) {
+      renderVendorCalendar();
+      if (vendorSelectedDateStr && !document.getElementById('vendorDayEditor')?.classList.contains('hidden')) {
+        openVendorDayEditor(vendorSelectedDateStr);
+      }
+    }
+    if (document.getElementById('page3')?.classList.contains('active')) {
+      renderCalendar(currentMonth, currentYear);
+      if (selectedDate && !isOtherCity) {
+        if (isDayCompletelyUnavailableForCustomer(selectedDate).unavailable) {
+          selectedDate = null; selectedTime = null; selectedTimeLabel = null; nightFeeAmount = 0;
+          document.getElementById('timeOptions')?.classList.add('hidden');
+        } else {
+          const prevTime = selectedTime;
+          selectDate(selectedDate);
+          if (prevTime) {
+            const r = document.querySelector(`input[name="deliveryTime"][value="${prevTime}"]`);
+            if (r && !r.disabled) { r.checked = true; r.dispatchEvent(new Event('change')); }
+          }
+        }
+      }
+    }
+  };
+
+  setInterval(refreshLiveCalendars, 30000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      fetchLojaStatusOperacao();
+      fetchLojaAgendaConfig();
+      refreshLiveCalendars();
+    }
+  });
 });
 </script>
 </body>
