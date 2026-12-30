@@ -1705,6 +1705,9 @@ function renderVendorCalendar() {
   const firstDay = new Date(vendorCalYear, vendorCalMonth, 1).getDay();
   const daysInMonth = new Date(vendorCalYear, vendorCalMonth + 1, 0).getDate();
   const today = new Date(); today.setHours(0,0,0,0);
+  const minDate = new Date(today);
+  minDate.setDate(today.getDate() + (prazoMinimo || 0));
+  minDate.setHours(0,0,0,0);
 
   ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(w => {
     const h = document.createElement('div');
@@ -1724,6 +1727,9 @@ function renderVendorCalendar() {
     const ds = formatDateForComparison(d);
     const info = getDayScheduleInfo(d, 'delivery');
     const blockedSlots = getBlockedSlotsSetForDate(ds);
+    const isOffline = isLojaOfflineParaData(d);
+    const isClosedGlobal = !!CLOSED_DAYS[ds];
+    const isCutoffSunday = info.isSunday && !info.isSpecial && isSundayBlockedByCutoff(d);
 
     const el = document.createElement('div');
     el.className = 'calendar-day';
@@ -1732,15 +1738,43 @@ function renderVendorCalendar() {
     if (d < today) {
       el.classList.add('disabled');
     } else {
-      if (info.isVendorBlockedDay || (info.isSunday && !info.isSpecial && !info.isSundayUnlocked)) {
+      const routes = info.routesForDeliveryType || [];
+      let availableCount = 0;
+      let blockedCount = 0;
+      let timeClosedCount = 0;
+
+      if (!isOffline && !info.isVendorBlockedDay && !(info.isSunday && !info.isSpecial && !info.isSundayUnlocked) && !isCutoffSunday) {
+        routes.forEach((r, idx) => {
+          if (blockedSlots.has(r.start)) blockedCount++;
+          else if (isRouteClosedByTimeNow(r, d, idx, 'delivery')) timeClosedCount++;
+          else availableCount++;
+        });
+      }
+
+      if (isOffline) {
         el.classList.add('no-delivery');
-        tagText = info.isVendorBlockedDay ? 'BLOQ' : 'DOM';
+        tagText = 'OFF';
+      } else if (isClosedGlobal || info.isVendorBlockedDay) {
+        el.classList.add('no-delivery');
+        tagText = 'BLOQ';
+      } else if (info.isSunday && !info.isSpecial && !info.isSundayUnlocked) {
+        el.classList.add('no-delivery');
+        tagText = 'DOM';
+      } else if (isCutoffSunday) {
+        el.classList.add('no-delivery');
+        tagText = 'CORTE';
+      } else if (routes.length > 0 && availableCount === 0) {
+        el.classList.add('no-delivery');
+        tagText = '0 DISP';
+      } else if (blockedCount > 0 || timeClosedCount > 0) {
+        el.classList.add('partial-blocked');
+        tagText = `${availableCount} DISP`;
+      } else if (d < minDate && prazoMinimo > 0) {
+        el.classList.add('partial-blocked');
+        tagText = 'PRAZO';
       } else if (info.isSundayUnlocked) {
         el.classList.add('unlocked-sunday');
         tagText = 'LIBER';
-      } else if (blockedSlots.size > 0) {
-        el.classList.add('partial-blocked');
-        tagText = `${blockedSlots.size} LOT`;
       } else if (info.isSpecial) {
         el.classList.add('special-day');
         tagText = 'ESP';
@@ -1748,6 +1782,7 @@ function renderVendorCalendar() {
         el.classList.add('holiday-day');
         tagText = 'FER';
       }
+
       if (vendorSelectedDateStr === ds) el.classList.add('selected');
       el.addEventListener('click', () => openVendorDayEditor(ds));
     }
@@ -1768,33 +1803,106 @@ function openVendorDayEditor(ds) {
   const diasSemana = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
   document.getElementById('vendorSelectedDayTitle').textContent = `${d.toLocaleDateString('pt-BR')} (${diasSemana[d.getDay()]} - ${info.typeLabel})`;
 
+  const isClosedGlobal = !!CLOSED_DAYS[ds];
+  const isOffline = isLojaOfflineParaData(d);
+  const isCutoffSunday = info.isSunday && !info.isSpecial && isSundayBlockedByCutoff(d);
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const minDate = new Date(today);
+  minDate.setDate(today.getDate() + (prazoMinimo || 0));
+  minDate.setHours(0,0,0,0);
+
   let actionsHtml = '';
-  if (info.isSunday && !info.isSpecial) {
+  if (isClosedGlobal) {
+    actionsHtml = `<span style="font-size:12.5px;color:#721c24;font-weight:600;"><i class="fas fa-lock"></i> Fechado globalmente no Painel da Loja</span>`;
+  } else if (info.isSunday && !info.isSpecial) {
     actionsHtml = info.isSundayUnlocked
       ? `<button type="button" class="btn btn-danger btn-small" onclick="toggleVendorUnlockSunday('${ds}')"><i class="fas fa-lock"></i> Voltar a Bloquear Domingo</button>`
       : `<button type="button" class="btn btn-success btn-small" onclick="toggleVendorUnlockSunday('${ds}')"><i class="fas fa-unlock"></i> Liberar este Domingo (08:00 às 10:00 + R$ 29,90)</button>`;
   } else {
-    actionsHtml = info.isVendorBlockedDay
+    actionsHtml = vendorBlockedDays.has(ds)
       ? `<button type="button" class="btn btn-success btn-small" onclick="toggleVendorBlockDay('${ds}')"><i class="fas fa-unlock"></i> Desbloquear Dia Inteiro</button>`
       : `<button type="button" class="btn btn-danger btn-small" onclick="toggleVendorBlockDay('${ds}')"><i class="fas fa-ban"></i> Bloquear Dia Inteiro</button>`;
   }
   document.getElementById('vendorDayActions').innerHTML = actionsHtml;
 
   const slotsEl = document.getElementById('vendorDaySlotsContainer');
-  const blockedSet = getBlockedSlotsSetForDate(ds);
-  if (info.isVendorBlockedDay) {
-    slotsEl.innerHTML = '<div class="alert alert-danger" style="margin:0;">Este dia está <strong>100% bloqueado</strong> para este cliente.</div>';
+  const globalArr = (GLOBAL_BLOCKED_SLOTS && Array.isArray(GLOBAL_BLOCKED_SLOTS[ds])) ? GLOBAL_BLOCKED_SLOTS[ds] : [];
+  const globalSet = new Set(globalArr);
+  const vendorSet = (vendorBlockedSlots[ds] instanceof Set) ? vendorBlockedSlots[ds] : new Set();
+
+  let alertsHtml = '';
+  if (isOffline) {
+    alertsHtml += `<div class="alert alert-danger" style="margin:0 0 8px 0;">🚫 <strong>Loja OFFLINE para esta data (via Painel):</strong> nenhum horário aparece disponível para o cliente.</div>`;
+  }
+  if (prazoMinimo > 0 && d < minDate) {
+    alertsHtml += `<div class="alert alert-info" style="margin:0 0 8px 0;">ℹ️ <strong>Prazo mínimo de ${prazoMinimo} dia(s) ativo:</strong> esta data está bloqueada no calendário do cliente.</div>`;
+  }
+  if (isCutoffSunday && info.isSundayUnlocked) {
+    alertsHtml += `<div class="alert alert-warning" style="margin:0 0 8px 0;">⏰ <strong>Horário de corte atingido:</strong> este domingo não aparece mais disponível para o cliente.</div>`;
+  }
+
+  if (isClosedGlobal) {
+    slotsEl.innerHTML = alertsHtml + `<div class="alert alert-danger" style="margin:0;">Dia fechado pela loja: <strong>${escapeHtml(CLOSED_DAYS[ds])}</strong>.</div>`;
+  } else if (vendorBlockedDays.has(ds)) {
+    slotsEl.innerHTML = alertsHtml + `<div class="alert alert-danger" style="margin:0;">Este dia está <strong>100% bloqueado</strong> para este cliente.</div>`;
   } else if (info.isSunday && !info.isSpecial && !info.isSundayUnlocked) {
-    slotsEl.innerHTML = '<div class="alert alert-info" style="margin:0;">Domingo bloqueado por padrão. Clique em "Liberar este Domingo" acima se quiser abrir este dia neste link.</div>';
+    slotsEl.innerHTML = alertsHtml + `<div class="alert alert-info" style="margin:0;">Domingo bloqueado por padrão. Clique em "Liberar este Domingo" acima se quiser abrir este dia neste link.</div>`;
   } else {
-    slotsEl.innerHTML = `<div style="font-size:12.5px;color:#555;margin-bottom:6px;">Clique em um horário para marcar como <strong>LOTADO</strong> (ou liberar):</div>` +
-      info.allRoutes.map(r => {
-        const isLotado = blockedSet.has(r.start);
-        return `<div class="vendor-slot-item ${isLotado ? 'blocked' : ''}" onclick="toggleVendorBlockSlot('${ds}', '${r.start}')">
-          <span>${escapeHtml(r.label)}</span>
-          <span class="vendor-slot-badge ${isLotado ? 'lotado' : 'open'}">${isLotado ? '🚫 LOTADO' : '✅ LIVRE'}</span>
-        </div>`;
-      }).join('');
+    let dispDelivery = 0;
+    let dispPickup = 0;
+
+    const rowsHtml = info.allRoutes.map((r, idx) => {
+      const isGlobalBlocked = globalSet.has(r.start);
+      const isVendorBlocked = vendorSet.has(r.start);
+      const isTimeClosed = isCutoffSunday || isRouteClosedByTimeNow(r, d, idx, 'delivery');
+      const isAvailable = !isOffline && !isGlobalBlocked && !isVendorBlocked && !isTimeClosed;
+
+      if (isAvailable) {
+        dispDelivery++;
+        if (!r.deliveryOnly) dispPickup++;
+      }
+
+      let rowClass = '';
+      let badgeClass = 'open';
+      let badgeText = '✅ DISPONÍVEL';
+      let clickAttr = `onclick="toggleVendorBlockSlot('${ds}', '${r.start}')"`;
+
+      if (isOffline) {
+        rowClass = 'time-closed';
+        badgeClass = 'closed';
+        badgeText = '🚫 LOJA OFFLINE';
+        clickAttr = `onclick="showToast('A loja está OFFLINE para esta data no Painel.', 'warning')"`;
+      } else if (isGlobalBlocked) {
+        rowClass = 'global-blocked';
+        badgeClass = 'global';
+        badgeText = '🔒 BLOQ. LOJA';
+        clickAttr = `onclick="showToast('Horário bloqueado globalmente no Painel da Loja.', 'warning')"`;
+      } else if (isTimeClosed) {
+        rowClass = 'time-closed';
+        badgeClass = 'closed';
+        badgeText = '⏰ ENCERRADO';
+        clickAttr = `onclick="showToast('Este horário já encerrou pelo relógio/regra de corte para o cliente.', 'info')"`;
+      } else if (isVendorBlocked) {
+        rowClass = 'blocked';
+        badgeClass = 'lotado';
+        badgeText = '🚫 LOTADO (Link)';
+      }
+
+      return `<div class="vendor-slot-item ${rowClass}" ${clickAttr}>
+        <span>${escapeHtml(r.label)}</span>
+        <span class="vendor-slot-badge ${badgeClass}">${badgeText}</span>
+      </div>`;
+    }).join('');
+
+    const statusLiveHtml = `<div style="background:#f8f9fa;border:1px solid #dee2e6;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:12.5px;">
+      📡 <strong>Disponível agora para o cliente:</strong>
+      <span style="color:${dispDelivery > 0 ? '#155724' : '#dc3545'};font-weight:700;">${dispDelivery} rota(s) Entrega</span>
+      · <span style="color:${dispPickup > 0 ? '#155724' : '#dc3545'};font-weight:700;">${dispPickup} rota(s) Retirada</span>
+      <div style="font-size:11.5px;color:#666;margin-top:2px;">Clique nos horários disponíveis para marcar como LOTADO apenas neste link.</div>
+    </div>`;
+
+    slotsEl.innerHTML = alertsHtml + statusLiveHtml + rowsHtml;
   }
   editor.classList.remove('hidden');
 }
@@ -1823,6 +1931,10 @@ function toggleVendorUnlockSunday(ds) {
 }
 
 function toggleVendorBlockSlot(ds, startTime) {
+  if (GLOBAL_BLOCKED_SLOTS && Array.isArray(GLOBAL_BLOCKED_SLOTS[ds]) && GLOBAL_BLOCKED_SLOTS[ds].includes(startTime)) {
+    showToast('Este horário está bloqueado globalmente no Painel da Loja.', 'warning');
+    return;
+  }
   if (!vendorBlockedSlots[ds]) vendorBlockedSlots[ds] = new Set();
   const set = vendorBlockedSlots[ds];
   if (set.has(startTime)) set.delete(startTime);
